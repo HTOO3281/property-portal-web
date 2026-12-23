@@ -266,7 +266,21 @@ export interface AdminReport {
 }
 
 export interface AdminStats {
-  users: number
-  listings: Partial<Record<ListingStatus, number>> & { total?: number }
-  pendingReports: number
+  users: {
+    total: number
+    agents: number
+  }
+  listings: {
+    total: number
+    pending: number
+    active: number
+    rejected: number
+    sold: number
+    rented: number
+    expired: number
+  }
+  reports: {
+    pending: number
+    total: number
+  }
 }

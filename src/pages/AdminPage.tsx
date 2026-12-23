@@ -118,7 +118,7 @@ export function AdminPage() {
             {statsQuery.isLoading ? (
               <Skeleton className="h-8 w-16" />
             ) : (
-              <p className="text-2xl font-bold">{stats?.users ?? 0}</p>
+              <p className="text-2xl font-bold">{stats?.users?.total ?? 0}</p>
             )}
           </CardContent>
         </Card>
@@ -133,7 +133,7 @@ export function AdminPage() {
             {statsQuery.isLoading ? (
               <Skeleton className="h-8 w-16" />
             ) : (
-              <p className="text-2xl font-bold text-amber-600">{stats?.listings?.PENDING ?? 0}</p>
+              <p className="text-2xl font-bold text-amber-600">{stats?.listings?.pending ?? 0}</p>
             )}
           </CardContent>
         </Card>
@@ -148,7 +148,7 @@ export function AdminPage() {
             {statsQuery.isLoading ? (
               <Skeleton className="h-8 w-16" />
             ) : (
-              <p className="text-2xl font-bold text-emerald-600">{stats?.listings?.ACTIVE ?? 0}</p>
+              <p className="text-2xl font-bold text-emerald-600">{stats?.listings?.active ?? 0}</p>
             )}
           </CardContent>
         </Card>
@@ -163,7 +163,7 @@ export function AdminPage() {
             {statsQuery.isLoading ? (
               <Skeleton className="h-8 w-16" />
             ) : (
-              <p className="text-2xl font-bold text-destructive">{stats?.pendingReports ?? 0}</p>
+              <p className="text-2xl font-bold text-destructive">{stats?.reports?.pending ?? 0}</p>
             )}
           </CardContent>
         </Card>
