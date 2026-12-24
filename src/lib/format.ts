@@ -26,13 +26,13 @@ export function lakhsToMmk(lakhs: number): number {
  */
 export function formatLakhs(priceMmk: number, purpose: Purpose): string {
   const safe = Number.isFinite(priceMmk) ? priceMmk : 0
-  const text = `${lakhsFormatter.format(mmkToLakhs(safe))} Lakhs`
-  return purpose === 'RENT' ? `${text} / month` : text
+  const text = `${lakhsFormatter.format(mmkToLakhs(safe))} သိန်း`
+  return purpose === 'RENT' ? `${text} / လ` : text
 }
 
-/** Format an integer MMK amount with grouping, e.g. "1,200,000 MMK". */
+/** Format an integer MMK amount with grouping, e.g. "1,200,000 ကျပ်". */
 export function formatMmk(priceMmk: number): string {
-  return `${new Intl.NumberFormat('en-US').format(priceMmk)} MMK`
+  return `${new Intl.NumberFormat('en-US').format(priceMmk)} ကျပ်`
 }
 
 /* ---------- Phones (Myanmar `09xxxxxxx`) ---------- */
@@ -86,11 +86,11 @@ export function timeAgo(iso: string | null | undefined, now: Date = new Date()):
   const d = new Date(iso)
   const diff = Math.max(0, now.getTime() - d.getTime())
   const mins = Math.floor(diff / 60_000)
-  if (mins < 1) return 'just now'
-  if (mins < 60) return `${mins}m ago`
+  if (mins < 1) return 'ယခုလေးတင်'
+  if (mins < 60) return `${mins} မိနစ်အကြာ`
   const hours = Math.floor(mins / 60)
-  if (hours < 24) return `${hours}h ago`
+  if (hours < 24) return `${hours} နာရီအကြာ`
   const days = Math.floor(hours / 24)
-  if (days < 30) return `${days}d ago`
+  if (days < 30) return `${days} ရက်အကြာ`
   return formatDate(iso)
 }

@@ -12,22 +12,22 @@ import {
 
 describe('formatLakhs & currency helpers', () => {
   it('formats whole Lakhs for SALE', () => {
-    expect(formatLakhs(450_000_000, 'SALE')).toBe('4,500 Lakhs')
+    expect(formatLakhs(450_000_000, 'SALE')).toBe('4,500 သိန်း')
   })
 
   it('formats whole Lakhs for RENT with / month', () => {
-    expect(formatLakhs(1_200_000, 'RENT')).toBe('12 Lakhs / month')
+    expect(formatLakhs(1_200_000, 'RENT')).toBe('12 သိန်း / လ')
   })
 
   it('trims trailing zeros and keeps up to 2 decimal places', () => {
-    expect(formatLakhs(350_000, 'SALE')).toBe('3.5 Lakhs')
-    expect(formatLakhs(1_255_000, 'RENT')).toBe('12.55 Lakhs / month')
-    expect(formatLakhs(1_000_000, 'SALE')).toBe('10 Lakhs')
+    expect(formatLakhs(350_000, 'SALE')).toBe('3.5 သိန်း')
+    expect(formatLakhs(1_255_000, 'RENT')).toBe('12.55 သိန်း / လ')
+    expect(formatLakhs(1_000_000, 'SALE')).toBe('10 သိန်း')
   })
 
   it('handles zero and non-finite inputs safely', () => {
-    expect(formatLakhs(0, 'SALE')).toBe('0 Lakhs')
-    expect(formatLakhs(Number.NaN, 'RENT')).toBe('0 Lakhs / month')
+    expect(formatLakhs(0, 'SALE')).toBe('0 သိန်း')
+    expect(formatLakhs(Number.NaN, 'RENT')).toBe('0 သိန်း / လ')
   })
 
   it('converts between MMK and Lakhs', () => {

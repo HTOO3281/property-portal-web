@@ -16,7 +16,12 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { PROPERTY_TYPES, PROPERTY_TYPE_LABELS } from '@/lib/constants'
+import {
+  PROPERTY_TYPES,
+  PROPERTY_TYPE_LABELS,
+  getCityLabel,
+  getTownshipLabel,
+} from '@/lib/constants'
 import type { PropertyType, Purpose } from '@/types/api'
 
 const POPULAR_TOWNSHIP_SLUGS: Record<string, string[]> = {
@@ -77,10 +82,10 @@ export function HomePage() {
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
           <div className="mx-auto max-w-3xl text-center space-y-3">
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
-              Find Your Next Property in Yangon &amp; Mandalay
+              ရန်ကုန်နှင့် မန္တလေးရှိ သင့်အိမ်ခြံမြေကို ရှာဖွေပါ
             </h1>
             <p className="text-base text-muted-foreground sm:text-lg">
-              Browse verified condos, landed houses, apartments, and land — priced transparently in Lakhs.
+              ကွန်ဒို၊ လုံးချင်းအိမ်၊ တိုက်ခန်းနှင့် မြေကွက်များကို သိန်း (MMK) စျေးနှုန်းဖြင့် ပွင့်လင်းမြင်သာစွာ ရှာဖွေနိုင်ပါသည်။
             </p>
           </div>
 
@@ -92,8 +97,8 @@ export function HomePage() {
                 className="mb-4"
               >
                 <TabsList>
-                  <TabsTrigger value="SALE">Buy</TabsTrigger>
-                  <TabsTrigger value="RENT">Rent</TabsTrigger>
+                  <TabsTrigger value="SALE">ဝယ်မည်</TabsTrigger>
+                  <TabsTrigger value="RENT">ငှားမည်</TabsTrigger>
                 </TabsList>
               </Tabs>
 
@@ -101,13 +106,13 @@ export function HomePage() {
                 <div className="lg:col-span-3">
                   <Select value={citySlug} onValueChange={handleCityChange}>
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="City" />
+                      <SelectValue placeholder="မြို့" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All Cities</SelectItem>
+                      <SelectItem value="all">မြို့အားလုံး</SelectItem>
                       {cities.map((c) => (
                         <SelectItem key={c.id} value={c.slug}>
-                          {c.name}
+                          {getCityLabel(c)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -121,13 +126,13 @@ export function HomePage() {
                     disabled={citySlug === 'all'}
                   >
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder={citySlug === 'all' ? 'Select city first' : 'Township'} />
+                      <SelectValue placeholder={citySlug === 'all' ? 'မြို့ကို အရင်ရွေးပါ' : 'မြို့နယ်'} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All Townships</SelectItem>
+                      <SelectItem value="all">မြို့နယ်အားလုံး</SelectItem>
                       {townships.map((t) => (
                         <SelectItem key={t.id} value={t.slug}>
-                          {t.name}
+                          {getTownshipLabel(t)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -137,10 +142,10 @@ export function HomePage() {
                 <div className="lg:col-span-3">
                   <Select value={propertyType} onValueChange={setPropertyType}>
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Property Type" />
+                      <SelectValue placeholder="အမျိုးအစား" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All Types</SelectItem>
+                      <SelectItem value="all">အမျိုးအစားအားလုံး</SelectItem>
                       {PROPERTY_TYPES.map((type: PropertyType) => (
                         <SelectItem key={type} value={type}>
                           {PROPERTY_TYPE_LABELS[type]}
@@ -154,12 +159,12 @@ export function HomePage() {
                   <Input
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Keyword..."
+                    placeholder="ရှာဖွေရန်"
                     className="flex-1"
                   />
                   <Button type="submit" className="shrink-0">
                     <Search className="size-4" />
-                    <span className="sr-only sm:not-sr-only">Search</span>
+                    <span className="sr-only sm:not-sr-only">ရှာမည်</span>
                   </Button>
                 </div>
               </form>
@@ -172,12 +177,12 @@ export function HomePage() {
       <section className="mx-auto max-w-7xl px-4 sm:px-6 space-y-5">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">Latest Properties for Sale</h2>
-            <p className="text-sm text-muted-foreground">Recently approved homes, condos, and land</p>
+            <h2 className="text-2xl font-bold tracking-tight">နောက်ဆုံးရ အရောင်းကြော်ငြာများ</h2>
+            <p className="text-sm text-muted-foreground">မကြာသေးမီက အတည်ပြုထားသော အိမ်၊ ကွန်ဒိုနှင့် မြေကွက်များ</p>
           </div>
           <Button asChild variant="ghost" size="sm">
             <Link to="/buy">
-              View all <ArrowRight className="size-4" />
+              အားလုံးကြည့်ရန် <ArrowRight className="size-4" />
             </Link>
           </Button>
         </div>
@@ -196,8 +201,8 @@ export function HomePage() {
           </div>
         ) : (
           <EmptyState
-            title="No sale listings yet"
-            description="Check back soon or post the first property for sale."
+            title="အရောင်းကြော်ငြာ မရှိသေးပါ"
+            description="မကြာမီ ထပ်မံစစ်ဆေးကြည့်ပါ သို့မဟုတ် ပထမဆုံး အရောင်းကြော်ငြာ တင်လိုက်ပါ။"
           />
         )}
       </section>
@@ -206,12 +211,12 @@ export function HomePage() {
       <section className="mx-auto max-w-7xl px-4 sm:px-6 space-y-5">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">Latest Properties for Rent</h2>
-            <p className="text-sm text-muted-foreground">Monthly rentals across Yangon and Mandalay</p>
+            <h2 className="text-2xl font-bold tracking-tight">နောက်ဆုံးရ အငှားကြော်ငြာများ</h2>
+            <p className="text-sm text-muted-foreground">ရန်ကုန်နှင့် မန္တလေးမြို့များရှိ လစဉ်အငှား အိမ်ခြံမြေများ</p>
           </div>
           <Button asChild variant="ghost" size="sm">
             <Link to="/rent">
-              View all <ArrowRight className="size-4" />
+              အားလုံးကြည့်ရန် <ArrowRight className="size-4" />
             </Link>
           </Button>
         </div>
@@ -230,8 +235,8 @@ export function HomePage() {
           </div>
         ) : (
           <EmptyState
-            title="No rental listings yet"
-            description="Check back soon or post a property for rent."
+            title="အငှားကြော်ငြာ မရှိသေးပါ"
+            description="မကြာမီ ထပ်မံစစ်ဆေးကြည့်ပါ သို့မဟုတ် အငှားကြော်ငြာ တင်လိုက်ပါ။"
           />
         )}
       </section>
@@ -240,9 +245,9 @@ export function HomePage() {
       {popularTownships.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 sm:px-6 space-y-6">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">Browse by Popular Townships</h2>
+            <h2 className="text-2xl font-bold tracking-tight">လူကြိုက်များသော မြို့နယ်များအလိုက် ရှာဖွေရန်</h2>
             <p className="text-sm text-muted-foreground">
-              Jump directly to active listings in popular areas
+              လူကြိုက်များသော မြို့နယ်များရှိ ကြော်ငြာများကို တိုက်ရိုက်ကြည့်ရှုပါ
             </p>
           </div>
 
@@ -253,19 +258,21 @@ export function HomePage() {
                   <div className="flex items-center justify-between">
                     <h3 className="font-semibold text-lg flex items-center gap-2">
                       <MapPin className="size-4 text-primary" />
-                      {city.name}
+                      {getCityLabel(city)}
                     </h3>
                     <Link
                       to={`/buy?city=${city.slug}`}
                       className="text-xs font-medium text-primary hover:underline"
                     >
-                      All in {city.name}
+                      {getCityLabel(city)} အားလုံးကြည့်ရန်
                     </Link>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {list.map((t) => (
                       <Button key={t.id} asChild variant="outline" size="sm">
-                        <Link to={`/buy?city=${city.slug}&township=${t.slug}`}>{t.name}</Link>
+                        <Link to={`/buy?city=${city.slug}&township=${t.slug}`}>
+                          {getTownshipLabel(t)}
+                        </Link>
                       </Button>
                     ))}
                   </div>

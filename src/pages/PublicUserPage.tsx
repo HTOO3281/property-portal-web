@@ -31,11 +31,11 @@ export function PublicUserPage() {
     return (
       <div className="mx-auto max-w-3xl px-4 py-12">
         <EmptyState
-          title="User not found"
-          description="This lister profile does not exist."
+          title="အသုံးပြုသူကို ရှာမတွေ့ပါ"
+          description="ဤကြော်ငြာတင်သူ၏ ပရိုဖိုင် မရှိပါ။"
           action={
             <Button asChild>
-              <Link to="/buy">Browse properties</Link>
+              <Link to="/buy">အိမ်ခြံမြေများ ကြည့်ရန်</Link>
             </Button>
           }
         />
@@ -69,14 +69,15 @@ export function PublicUserPage() {
           </div>
 
           <div className="text-sm text-muted-foreground">
+            တင်ထားဆဲ ကြော်ငြာ{' '}
             <span className="text-lg font-bold text-foreground">{profile.activeListingCount}</span>{' '}
-            active {profile.activeListingCount === 1 ? 'listing' : 'listings'}
+            ခု
           </div>
         </CardContent>
       </Card>
 
       <div className="space-y-4">
-        <h2 className="text-xl font-semibold">Active Listings</h2>
+        <h2 className="text-xl font-semibold">တင်ထားဆဲ ကြော်ငြာများ</h2>
         {listingsQuery.isLoading ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 3 }).map((_, i) => (
@@ -91,8 +92,8 @@ export function PublicUserPage() {
           </div>
         ) : (
           <EmptyState
-            title="No active listings"
-            description="This lister currently has no active properties."
+            title="တင်ထားဆဲ ကြော်ငြာ မရှိပါ"
+            description="ဤကြော်ငြာတင်သူတွင် လက်ရှိ တင်ထားဆဲ ကြော်ငြာ မရှိသေးပါ။"
           />
         )}
       </div>

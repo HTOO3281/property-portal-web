@@ -20,7 +20,7 @@ const optionalTrimmed = (max: number) =>
   z
     .string()
     .trim()
-    .max(max, `Must be at most ${max} characters`)
+    .max(max, `အများဆုံး စာလုံး ${max} လုံးသာ ထည့်သွင်းနိုင်ပါသည်`)
     .optional()
     .or(z.literal(''))
 
@@ -28,7 +28,7 @@ const optionalPhone = z
   .string()
   .trim()
   .refine((v) => v === '' || MM_PHONE_REGEX.test(v), {
-    message: 'Enter a valid Myanmar phone number (e.g. 0912345678)',
+    message: 'မှန်ကန်သော မြန်မာဖုန်းနံပါတ် ထည့်ပါ (ဥပမာ - 0912345678)',
   })
   .optional()
   .or(z.literal(''))
@@ -43,10 +43,10 @@ function optionalPositiveInt(max?: number) {
       return Number.isNaN(n) ? Number.NaN : n
     })
     .refine((n) => n === null || (Number.isInteger(n) && n >= 1), {
-      message: 'Must be a positive whole number',
+      message: 'အပေါင်းကိန်းပြည့် ဖြစ်ရပါမည်',
     })
     .refine((n) => n === null || max === undefined || n <= max, {
-      message: `Must be at most ${max}`,
+      message: `အများဆုံး ${max} အထိသာ ထည့်နိုင်ပါသည်`,
     })
 }
 
@@ -59,15 +59,15 @@ function optionalNonNegativeInt(max: number) {
       return Number.isNaN(n) ? Number.NaN : n
     })
     .refine((n) => n === null || (Number.isInteger(n) && n >= 0 && n <= max), {
-      message: `Must be a whole number between 0 and ${max}`,
+      message: `0 မှ ${max} အတွင်း ကိန်းပြည့် ဖြစ်ရပါမည်`,
     })
 }
 
 /* ---------- Auth ---------- */
 
 export const loginSchema = z.object({
-  email: z.string().trim().email('Enter a valid email address'),
-  password: z.string().min(1, 'Password is required'),
+  email: z.string().trim().email('မှန်ကန်သော အီးမေးလ်လိပ်စာ ထည့်ပါ'),
+  password: z.string().min(1, 'စကားဝှက် ထည့်ရန် လိုအပ်ပါသည်'),
 })
 export type LoginFormValues = z.infer<typeof loginSchema>
 
@@ -75,14 +75,14 @@ export const registerSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(2, 'Name must be at least 2 characters')
-    .max(80, 'Name must be at most 80 characters'),
-  email: z.string().trim().email('Enter a valid email address'),
+    .min(2, 'အမည်သည် အနည်းဆုံး ၂ လုံး ရှိရပါမည်')
+    .max(80, 'အမည်သည် အများဆုံး ၈၀ လုံးသာ ရှိရပါမည်'),
+  email: z.string().trim().email('မှန်ကန်သော အီးမေးလ်လိပ်စာ ထည့်ပါ'),
   phone: z
     .string()
     .trim()
-    .regex(MM_PHONE_REGEX, 'Enter a valid Myanmar phone number (e.g. 0912345678)'),
-  password: z.string().min(8, 'Password must be at least 8 characters'),
+    .regex(MM_PHONE_REGEX, 'မှန်ကန်သော မြန်မာဖုန်းနံပါတ် ထည့်ပါ (ဥပမာ - 0912345678)'),
+  password: z.string().min(8, 'စကားဝှက်သည် အနည်းဆုံး ၈ လုံး ရှိရပါမည်'),
 })
 export type RegisterFormValues = z.infer<typeof registerSchema>
 
@@ -92,12 +92,12 @@ export const profileSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(2, 'Name must be at least 2 characters')
-    .max(80, 'Name must be at most 80 characters'),
+    .min(2, 'အမည်သည် အနည်းဆုံး ၂ လုံး ရှိရပါမည်')
+    .max(80, 'အမည်သည် အများဆုံး ၈၀ လုံးသာ ရှိရပါမည်'),
   phone: z
     .string()
     .trim()
-    .regex(MM_PHONE_REGEX, 'Enter a valid Myanmar phone number (e.g. 0912345678)'),
+    .regex(MM_PHONE_REGEX, 'မှန်ကန်သော မြန်မာဖုန်းနံပါတ် ထည့်ပါ (ဥပမာ - 0912345678)'),
   viberPhone: optionalPhone,
   messengerUsername: optionalTrimmed(80),
   agencyName: optionalTrimmed(100),
@@ -108,8 +108,8 @@ export const agentVerificationSchema = z.object({
   agencyName: z
     .string()
     .trim()
-    .min(2, 'Agency name must be at least 2 characters')
-    .max(100, 'Agency name must be at most 100 characters'),
+    .min(2, 'အကျိုးဆောင်လုပ်ငန်းအမည်သည် အနည်းဆုံး ၂ လုံး ရှိရပါမည်')
+    .max(100, 'အကျိုးဆောင်လုပ်ငန်းအမည်သည် အများဆုံး ၁၀၀ လုံးသာ ရှိရပါမည်'),
 })
 export type AgentVerificationFormValues = z.infer<typeof agentVerificationSchema>
 
@@ -117,7 +117,7 @@ export type AgentVerificationFormValues = z.infer<typeof agentVerificationSchema
 
 export const reportSchema = z.object({
   reason: z.enum(REPORT_REASONS as [ReportReason, ...ReportReason[]], {
-    message: 'Select a reason',
+    message: 'အကြောင်းပြချက် ရွေးချယ်ပါ',
   }),
   note: optionalTrimmed(500),
 })
@@ -131,18 +131,18 @@ export const listingBasicsSchema = z.object({
   title: z
     .string()
     .trim()
-    .min(10, 'Title must be at least 10 characters')
-    .max(120, 'Title must be at most 120 characters'),
+    .min(10, 'ခေါင်းစဉ်သည် အနည်းဆုံး ၁၀ လုံး ရှိရပါမည်')
+    .max(120, 'ခေါင်းစဉ်သည် အများဆုံး ၁၂၀ လုံးသာ ရှိရပါမည်'),
   description: z
     .string()
     .trim()
-    .min(30, 'Description must be at least 30 characters')
-    .max(5000, 'Description must be at most 5000 characters'),
+    .min(30, 'အသေးစိတ်ဖော်ပြချက်သည် အနည်းဆုံး ၃၀ လုံး ရှိရပါမည်')
+    .max(5000, 'အသေးစိတ်ဖော်ပြချက်သည် အများဆုံး ၅၀၀၀ လုံးသာ ရှိရပါမည်'),
   priceLakhs: z
     .union([z.number(), z.string()])
     .transform((v) => (typeof v === 'number' ? v : Number(v)))
     .refine((n) => Number.isFinite(n) && n > 0, {
-      message: 'Price in Lakhs must be greater than 0',
+      message: 'စျေးနှုန်း (သိန်း) သည် 0 ထက် ကြီးရပါမည်',
     }),
   priceNegotiable: z.boolean().default(false),
 })
@@ -170,16 +170,16 @@ export const listingLocationSchema = z.object({
   cityId: z
     .union([z.number(), z.string()])
     .transform((v) => Number(v))
-    .refine((n) => Number.isInteger(n) && n > 0, { message: 'Select a city' }),
+    .refine((n) => Number.isInteger(n) && n > 0, { message: 'မြို့ ရွေးချယ်ပါ' }),
   townshipId: z
     .union([z.number(), z.string()])
     .transform((v) => Number(v))
-    .refine((n) => Number.isInteger(n) && n > 0, { message: 'Select a township' }),
+    .refine((n) => Number.isInteger(n) && n > 0, { message: 'မြို့နယ် ရွေးချယ်ပါ' }),
   address: z
     .string()
     .trim()
-    .min(3, 'Address / ward is required')
-    .max(200, 'Address must be at most 200 characters'),
+    .min(3, 'လိပ်စာ / ရပ်ကွက် ထည့်ရန် လိုအပ်ပါသည်')
+    .max(200, 'လိပ်စာသည် အများဆုံး ၂၀၀ လုံးသာ ရှိရပါမည်'),
 })
 
 export const listingFormSchema = listingBasicsSchema
@@ -192,14 +192,14 @@ export const listingFormSchema = listingBasicsSchema
         ctx.addIssue({
           code: 'custom',
           path: ['bedrooms'],
-          message: 'Land listings cannot have bedrooms',
+          message: 'မြေကွက်ကြော်ငြာများတွင် အိပ်ခန်းအရေအတွက် မထည့်ရပါ',
         })
       }
       if (data.bathrooms !== null && data.bathrooms !== undefined) {
         ctx.addIssue({
           code: 'custom',
           path: ['bathrooms'],
-          message: 'Land listings cannot have bathrooms',
+          message: 'မြေကွက်ကြော်ငြာများတွင် ရေချိုးခန်းအရေအတွက် မထည့်ရပါ',
         })
       }
     }
@@ -209,7 +209,7 @@ export const listingFormSchema = listingBasicsSchema
       ctx.addIssue({
         code: 'custom',
         path: ['ownershipDoc'],
-        message: 'Ownership document is only applicable for Sale listings',
+        message: 'ပိုင်ဆိုင်မှုစာရွက်စာတမ်းသည် အရောင်းကြော်ငြာအတွက်သာ ဖြစ်ပါသည်',
       })
     }
 
@@ -219,14 +219,14 @@ export const listingFormSchema = listingBasicsSchema
         ctx.addIssue({
           code: 'custom',
           path: ['furnishing'],
-          message: 'Furnishing is only applicable for Rent listings',
+          message: 'ပရိဘောဂအခြေအနေသည် အငှားကြော်ငြာအတွက်သာ ဖြစ်ပါသည်',
         })
       }
       if (data.advanceMonths !== null && data.advanceMonths !== undefined) {
         ctx.addIssue({
           code: 'custom',
           path: ['advanceMonths'],
-          message: 'Advance months is only applicable for Rent listings',
+          message: 'ကြိုတင်လပေးချေမှုသည် အငှားကြော်ငြာအတွက်သာ ဖြစ်ပါသည်',
         })
       }
     }

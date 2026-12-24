@@ -8,28 +8,28 @@ export function Footer() {
         <div className="space-y-1">
           <Link to="/" className="flex items-center gap-2 font-semibold">
             <Building2 className="size-4 text-primary" />
-            <span>Myanmar Property Portal</span>
+            <span>HTOO Property Portal</span>
           </Link>
           <p className="text-xs text-muted-foreground">
-            Buy, sell, and rent properties across Yangon &amp; Mandalay. Prices displayed in Lakhs (MMK).
+            ရန်ကုန်နှင့် မန္တလေးမြို့များရှိ အိမ်ခြံမြေ ရောင်းဝယ်ငှား ပလက်ဖောင်း။ စျေးနှုန်းများကို သိန်း (MMK) ဖြင့် ဖော်ပြထားပါသည်။
           </p>
         </div>
 
         <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
           <Link to="/buy" className="hover:text-foreground transition-colors">
-            Buy
+            ဝယ်မည်
           </Link>
           <Link to="/rent" className="hover:text-foreground transition-colors">
-            Rent
+            ငှားမည်
           </Link>
           <Link to="/buy?city=yangon" className="hover:text-foreground transition-colors">
-            Yangon
+            ရန်ကုန်
           </Link>
           <Link to="/buy?city=mandalay" className="hover:text-foreground transition-colors">
-            Mandalay
+            မန္တလေး
           </Link>
           <Link to="/dashboard/listings/new" className="hover:text-foreground transition-colors">
-            Post Property
+            ကြော်ငြာတင်မည်
           </Link>
         </nav>
       </div>

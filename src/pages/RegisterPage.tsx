@@ -29,7 +29,7 @@ export function RegisterPage() {
   const onSubmit = async (values: RegisterFormValues) => {
     try {
       await register(values)
-      toast.success('Account created!')
+      toast.success('အကောင့်ဖွင့်ခြင်း အောင်မြင်ပါသည်!')
       navigate('/dashboard', { replace: true })
     } catch (err) {
       toast.error(getErrorMessage(err))
@@ -40,8 +40,8 @@ export function RegisterPage() {
     <div className="mx-auto flex max-w-md px-4 py-12 sm:py-16">
       <Card className="w-full">
         <CardHeader>
-          <CardTitle className="text-2xl">Create an account</CardTitle>
-          <CardDescription>Post properties for sale or rent across Yangon &amp; Mandalay.</CardDescription>
+          <CardTitle className="text-2xl">အကောင့်အသစ် ဖွင့်ရန်</CardTitle>
+          <CardDescription>ရန်ကုန်နှင့် မန္တလေးမြို့များတွင် အိမ်ခြံမြေ အရောင်း/အငှား ကြော်ငြာများ တင်နိုင်ပါသည်။</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -51,9 +51,9 @@ export function RegisterPage() {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Full Name</FormLabel>
+                    <FormLabel>အမည်အပြည့်အစုံ</FormLabel>
                     <FormControl>
-                      <Input placeholder="Ko Aung" autoComplete="name" {...field} />
+                      <Input placeholder="ကိုအောင်" autoComplete="name" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -64,7 +64,7 @@ export function RegisterPage() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
+                    <FormLabel>အီးမေးလ်</FormLabel>
                     <FormControl>
                       <Input type="email" placeholder="you@example.com" autoComplete="email" {...field} />
                     </FormControl>
@@ -77,7 +77,7 @@ export function RegisterPage() {
                 name="phone"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Phone (Myanmar)</FormLabel>
+                    <FormLabel>ဖုန်းနံပါတ် (မြန်မာ)</FormLabel>
                     <FormControl>
                       <Input placeholder="09123456789" autoComplete="tel" {...field} />
                     </FormControl>
@@ -90,24 +90,24 @@ export function RegisterPage() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Password</FormLabel>
+                    <FormLabel>စကားဝှက်</FormLabel>
                     <FormControl>
-                      <Input type="password" placeholder="At least 8 characters" autoComplete="new-password" {...field} />
+                      <Input type="password" placeholder="အနည်းဆုံး ၈ လုံး" autoComplete="new-password" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
               <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? 'Creating account...' : 'Register'}
+                {form.formState.isSubmitting ? 'အကောင့်ဖွင့်နေသည်...' : 'အကောင့်ဖွင့်မည်'}
               </Button>
             </form>
           </Form>
 
           <p className="mt-5 text-center text-sm text-muted-foreground">
-            Already have an account?{' '}
+            အကောင့် ရှိပြီးသားလား?{' '}
             <Link to="/login" className="font-medium text-primary hover:underline">
-              Log in
+              အကောင့်ဝင်ရန်
             </Link>
           </p>
         </CardContent>

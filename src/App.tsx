@@ -4,6 +4,7 @@ import { Layout } from '@/components/layout/Layout'
 import { AdminRoute, GuestRoute, ProtectedRoute } from '@/components/ProtectedRoute'
 import { Toaster } from '@/components/ui/sonner'
 import { AuthProvider } from '@/context/auth'
+import { ThemeProvider } from '@/context/theme'
 import { AdminPage } from '@/pages/AdminPage'
 import { DashboardPage } from '@/pages/DashboardPage'
 import { HomePage } from '@/pages/HomePage'
@@ -27,9 +28,10 @@ const queryClient = new QueryClient({
 
 export function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <BrowserRouter>
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <BrowserRouter>
           <Layout>
             <Routes>
               <Route path="/" element={<HomePage />} />
@@ -100,10 +102,11 @@ export function App() {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Layout>
-        </BrowserRouter>
-        <Toaster />
-      </AuthProvider>
-    </QueryClientProvider>
+          </BrowserRouter>
+          <Toaster />
+        </AuthProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
   )
 }
 

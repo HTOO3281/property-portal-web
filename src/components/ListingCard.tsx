@@ -4,7 +4,12 @@ import { VerifiedBadge } from '@/components/Badges'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { assetUrl } from '@/lib/api-client'
-import { PROPERTY_TYPE_LABELS, PURPOSE_LABELS } from '@/lib/constants'
+import {
+  PROPERTY_TYPE_LABELS,
+  PURPOSE_LABELS,
+  getCityLabel,
+  getTownshipLabel,
+} from '@/lib/constants'
 import { formatLakhs } from '@/lib/format'
 import type { ListingCard as ListingCardType } from '@/types/api'
 
@@ -40,7 +45,7 @@ export function ListingCard({ listing }: { listing: ListingCardType }) {
               variant="secondary"
               className="absolute right-2.5 bottom-2.5 bg-background/90 text-xs backdrop-blur-xs"
             >
-              Negotiable
+              ညှိနှိုင်း
             </Badge>
           )}
         </div>
@@ -56,7 +61,7 @@ export function ListingCard({ listing }: { listing: ListingCardType }) {
             <p className="flex items-center gap-1 text-sm text-muted-foreground">
               <MapPin className="size-3.5 shrink-0" />
               <span className="truncate">
-                {listing.township.name}, {listing.township.city.name}
+                {getTownshipLabel(listing.township)}၊ {getCityLabel(listing.township.city)}
               </span>
             </p>
           </div>
@@ -66,19 +71,19 @@ export function ListingCard({ listing }: { listing: ListingCardType }) {
               {listing.bedrooms !== null && (
                 <span className="flex items-center gap-1">
                   <BedDouble className="size-3.5" />
-                  {listing.bedrooms} Beds
+                  အိပ်ခန်း {listing.bedrooms}
                 </span>
               )}
               {listing.bathrooms !== null && (
                 <span className="flex items-center gap-1">
                   <Bath className="size-3.5" />
-                  {listing.bathrooms} Baths
+                  ရေချိုးခန်း {listing.bathrooms}
                 </span>
               )}
               {listing.areaSqft !== null && (
                 <span className="flex items-center gap-1">
                   <Maximize2 className="size-3.5" />
-                  {listing.areaSqft.toLocaleString()} sqft
+                  {listing.areaSqft.toLocaleString()} စတုရန်းပေ
                 </span>
               )}
             </div>

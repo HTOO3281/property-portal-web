@@ -31,7 +31,7 @@ export function LoginPage() {
   const onSubmit = async (values: LoginFormValues) => {
     try {
       await login(values)
-      toast.success('Welcome back!')
+      toast.success('ကြိုဆိုပါတယ်!')
       navigate(from, { replace: true })
     } catch (err) {
       toast.error(getErrorMessage(err))
@@ -42,8 +42,8 @@ export function LoginPage() {
     <div className="mx-auto flex max-w-md px-4 py-12 sm:py-16">
       <Card className="w-full">
         <CardHeader>
-          <CardTitle className="text-2xl">Log in</CardTitle>
-          <CardDescription>Sign in to manage your property listings.</CardDescription>
+          <CardTitle className="text-2xl">အကောင့်ဝင်ရန်</CardTitle>
+          <CardDescription>သင့်အိမ်ခြံမြေ ကြော်ငြာများကို စီမံခန့်ခွဲရန် အကောင့်ဝင်ပါ။</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -53,7 +53,7 @@ export function LoginPage() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
+                    <FormLabel>အီးမေးလ်</FormLabel>
                     <FormControl>
                       <Input type="email" placeholder="you@example.com" autoComplete="email" {...field} />
                     </FormControl>
@@ -66,7 +66,7 @@ export function LoginPage() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Password</FormLabel>
+                    <FormLabel>စကားဝှက်</FormLabel>
                     <FormControl>
                       <Input type="password" autoComplete="current-password" {...field} />
                     </FormControl>
@@ -75,15 +75,15 @@ export function LoginPage() {
                 )}
               />
               <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? 'Logging in...' : 'Log in'}
+                {form.formState.isSubmitting ? 'ဝင်ရောက်နေသည်...' : 'အကောင့်ဝင်မည်'}
               </Button>
             </form>
           </Form>
 
           <p className="mt-5 text-center text-sm text-muted-foreground">
-            Don&apos;t have an account?{' '}
+            အကောင့် မရှိသေးဘူးလား?{' '}
             <Link to="/register" className="font-medium text-primary hover:underline">
-              Register
+              အကောင့်ဖွင့်ရန်
             </Link>
           </p>
         </CardContent>

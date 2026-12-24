@@ -63,7 +63,7 @@ export class ApiError extends Error {
 }
 
 /** Extract a human readable message from an API / network error. */
-export function getErrorMessage(err: unknown, fallback = 'Something went wrong'): string {
+export function getErrorMessage(err: unknown, fallback = 'တစ်ခုခု မှားယွင်းနေပါသည်'): string {
   if (axios.isAxiosError<ApiErrorBody>(err)) {
     const body = err.response?.data
     if (body?.error) {
@@ -75,8 +75,8 @@ export function getErrorMessage(err: unknown, fallback = 'Something went wrong')
       }
       return body.error.message || fallback
     }
-    if (err.code === 'ERR_NETWORK') return 'Cannot reach the server. Is the API running?'
-    if (err.response?.status === 429) return 'Too many requests, please slow down.'
+    if (err.code === 'ERR_NETWORK') return 'ဆာဗာနှင့် ချိတ်ဆက်၍ မရပါ။ API ဖွင့်ထားခြင်း ရှိမရှိ စစ်ဆေးပါ။'
+    if (err.response?.status === 429) return 'တောင်းဆိုမှု များလွန်းနေပါသည်။ ခဏစောင့်ပြီး ထပ်မံကြိုးစားပါ။'
     return err.message || fallback
   }
   if (err instanceof Error) return err.message

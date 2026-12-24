@@ -31,6 +31,8 @@ import {
   PROPERTY_TYPES,
   PROPERTY_TYPE_LABELS,
   SORT_LABELS,
+  getCityLabel,
+  getTownshipLabel,
 } from '@/lib/constants'
 import { lakhsToMmk, mmkToLakhs } from '@/lib/format'
 import type { Furnishing, ListingSearchParams, PropertyType, Purpose, SortOption } from '@/types/api'
@@ -91,31 +93,31 @@ function FilterPanel({ purpose, searchParams, onUpdate, onClearAll }: FilterPane
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="font-semibold text-base">Filters</h2>
+        <h2 className="font-semibold text-base">စစ်ထုတ်မှုများ</h2>
         <Button variant="ghost" size="sm" onClick={onClearAll} className="h-auto px-2 py-1 text-xs">
-          Clear all
+          အားလုံးရှင်းမည်
         </Button>
       </div>
 
       {/* Keyword */}
       <form onSubmit={applyKeyword} className="space-y-2">
-        <Label htmlFor="filter-q">Keyword</Label>
+        <Label htmlFor="filter-q">ရှာဖွေရန် စကားလုံး</Label>
         <div className="flex gap-2">
           <Input
             id="filter-q"
             value={qInput}
             onChange={(e) => setQInput(e.target.value)}
-            placeholder="Title, street, ward..."
+            placeholder="ခေါင်းစဉ်၊ လမ်း၊ ရပ်ကွက်..."
           />
           <Button type="submit" size="sm" variant="secondary">
-            Go
+            ရှာ
           </Button>
         </div>
       </form>
 
       {/* City */}
       <div className="space-y-2">
-        <Label>City</Label>
+        <Label>မြို့</Label>
         <Select
           value={citySlug || 'all'}
           onValueChange={(val) =>
@@ -123,13 +125,13 @@ function FilterPanel({ purpose, searchParams, onUpdate, onClearAll }: FilterPane
           }
         >
           <SelectTrigger className="w-full">
-            <SelectValue placeholder="All Cities" />
+            <SelectValue placeholder="မြို့အားလုံး" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Cities</SelectItem>
+            <SelectItem value="all">မြို့အားလုံး</SelectItem>
             {cities.map((c) => (
               <SelectItem key={c.id} value={c.slug}>
-                {c.name}
+                {getCityLabel(c)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -139,7 +141,7 @@ function FilterPanel({ purpose, searchParams, onUpdate, onClearAll }: FilterPane
       {/* Townships (when city selected) */}
       {selectedCity && (
         <div className="space-y-2">
-          <Label>Townships ({selectedCity.name})</Label>
+          <Label>မြို့နယ်များ ({getCityLabel(selectedCity)})</Label>
           <div className="max-h-48 space-y-2 overflow-y-auto rounded-md border p-2.5">
             {selectedCity.townships.map((t) => (
               <label key={t.id} className="flex items-center gap-2 text-sm cursor-pointer">
@@ -147,7 +149,7 @@ function FilterPanel({ purpose, searchParams, onUpdate, onClearAll }: FilterPane
                   checked={selectedTownships.includes(t.slug)}
                   onCheckedChange={() => toggleMulti('township', selectedTownships, t.slug)}
                 />
-                <span>{t.name}</span>
+                <span>{getTownshipLabel(t)}</span>
               </label>
             ))}
           </div>
@@ -156,7 +158,7 @@ function FilterPanel({ purpose, searchParams, onUpdate, onClearAll }: FilterPane
 
       {/* Property Type */}
       <div className="space-y-2">
-        <Label>Property Type</Label>
+        <Label>အိမ်ခြံမြေ အမျိုးအစား</Label>
         <div className="space-y-2">
           {PROPERTY_TYPES.map((type: PropertyType) => (
             <label key={type} className="flex items-center gap-2 text-sm cursor-pointer">
@@ -172,13 +174,13 @@ function FilterPanel({ purpose, searchParams, onUpdate, onClearAll }: FilterPane
 
       {/* Price in Lakhs */}
       <div className="space-y-2">
-        <Label>Price (Lakhs{purpose === 'RENT' ? ' / month' : ''})</Label>
+        <Label>စျေးနှုန်း (သိန်း{purpose === 'RENT' ? ' / လ' : ''})</Label>
         <div className="grid grid-cols-2 gap-2">
           <Input
             type="number"
             min="0"
             step="any"
-            placeholder="Min"
+            placeholder="အနည်းဆုံး"
             value={minLakhsInput}
             onChange={(e) => setMinLakhsInput(e.target.value)}
           />
@@ -186,31 +188,31 @@ function FilterPanel({ purpose, searchParams, onUpdate, onClearAll }: FilterPane
             type="number"
             min="0"
             step="any"
-            placeholder="Max"
+            placeholder="အများဆုံး"
             value={maxLakhsInput}
             onChange={(e) => setMaxLakhsInput(e.target.value)}
           />
         </div>
         <Button type="button" size="sm" variant="secondary" className="w-full" onClick={applyPrice}>
-          Apply Price
+          စျေးနှုန်းဖြင့် ရှာမည်
         </Button>
       </div>
 
       {/* Min Bedrooms */}
       <div className="space-y-2">
-        <Label>Min Bedrooms</Label>
+        <Label>အနည်းဆုံး အိပ်ခန်းအရေအတွက်</Label>
         <Select
           value={minBedrooms || 'any'}
           onValueChange={(val) => onUpdate({ minBedrooms: val === 'any' ? null : val, page: '1' })}
         >
           <SelectTrigger className="w-full">
-            <SelectValue placeholder="Any" />
+            <SelectValue placeholder="အားလုံး" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="any">Any</SelectItem>
+            <SelectItem value="any">အားလုံး</SelectItem>
             {[1, 2, 3, 4, 5].map((n) => (
               <SelectItem key={n} value={String(n)}>
-                {n}+ Bedrooms
+                {n}+ ခန်း
               </SelectItem>
             ))}
           </SelectContent>
@@ -220,16 +222,16 @@ function FilterPanel({ purpose, searchParams, onUpdate, onClearAll }: FilterPane
       {/* Furnishing (Rent) */}
       {purpose === 'RENT' && (
         <div className="space-y-2">
-          <Label>Furnishing</Label>
+          <Label>ပရိဘောဂ အခြေအနေ</Label>
           <Select
             value={furnishing || 'any'}
             onValueChange={(val) => onUpdate({ furnishing: val === 'any' ? null : val, page: '1' })}
           >
             <SelectTrigger className="w-full">
-              <SelectValue placeholder="Any" />
+              <SelectValue placeholder="အားလုံး" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="any">Any</SelectItem>
+              <SelectItem value="any">အားလုံး</SelectItem>
               {FURNISHINGS.map((f: Furnishing) => (
                 <SelectItem key={f} value={f}>
                   {FURNISHING_LABELS[f]}
@@ -297,10 +299,10 @@ export function SearchPage({ purpose }: { purpose: Purpose }) {
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">
-            Properties for {purpose === 'SALE' ? 'Sale' : 'Rent'}
+            {purpose === 'SALE' ? 'အရောင်း အိမ်ခြံမြေများ' : 'အငှား အိမ်ခြံမြေများ'}
           </h1>
           <p className="text-sm text-muted-foreground">
-            {isLoading ? 'Searching...' : `${total} ${total === 1 ? 'listing' : 'listings'} found`}
+            {isLoading ? 'ရှာဖွေနေသည်...' : `ကြော်ငြာ ${total} ခု တွေ့ရှိပါသည်`}
           </p>
         </div>
 
@@ -310,7 +312,7 @@ export function SearchPage({ purpose }: { purpose: Purpose }) {
             <SheetTrigger asChild>
               <Button variant="outline" size="sm" className="lg:hidden">
                 <SlidersHorizontal className="size-4" />
-                Filters
+                စစ်ထုတ်ရန်
                 {activeFilterCount > 0 && (
                   <Badge variant="secondary" className="ml-1 px-1.5 py-0 text-xs">
                     {activeFilterCount}
@@ -320,7 +322,7 @@ export function SearchPage({ purpose }: { purpose: Purpose }) {
             </SheetTrigger>
             <SheetContent side="left" className="w-80 overflow-y-auto p-5">
               <SheetHeader className="p-0 pb-4">
-                <SheetTitle>Filter Properties</SheetTitle>
+                <SheetTitle>အိမ်ခြံမြေ စစ်ထုတ်ရန်</SheetTitle>
               </SheetHeader>
               <FilterPanel
                 purpose={purpose}
@@ -336,7 +338,7 @@ export function SearchPage({ purpose }: { purpose: Purpose }) {
             onValueChange={(val) => updateParams({ sort: val, page: '1' })}
           >
             <SelectTrigger className="w-48">
-              <SelectValue placeholder="Sort by" />
+              <SelectValue placeholder="စီရန်" />
             </SelectTrigger>
             <SelectContent>
               {(Object.keys(SORT_LABELS) as SortOption[]).map((opt) => (
@@ -412,10 +414,10 @@ export function SearchPage({ purpose }: { purpose: Purpose }) {
                     onClick={() => updateParams({ page: String(page - 1) })}
                   >
                     <ChevronLeft className="size-4" />
-                    Previous
+                    ရှေ့သို့
                   </Button>
                   <span className="px-3 text-sm text-muted-foreground">
-                    Page {page} of {totalPages}
+                    စာမျက်နှာ {page} / {totalPages}
                   </span>
                   <Button
                     variant="outline"
@@ -423,7 +425,7 @@ export function SearchPage({ purpose }: { purpose: Purpose }) {
                     disabled={page >= totalPages}
                     onClick={() => updateParams({ page: String(page + 1) })}
                   >
-                    Next
+                    နောက်သို့
                     <ChevronRight className="size-4" />
                   </Button>
                 </div>
@@ -431,12 +433,12 @@ export function SearchPage({ purpose }: { purpose: Purpose }) {
             </>
           ) : (
             <EmptyState
-              title="No matching properties"
-              description="Try adjusting or clearing your filters to see more results."
+              title="ကိုက်ညီသော ကြော်ငြာ မတွေ့ပါ"
+              description="ရလဒ်များ ပိုမိုမြင်တွေ့နိုင်ရန် စစ်ထုတ်မှုများကို ပြောင်းလဲကြည့်ပါ။"
               action={
                 activeFilterCount > 0 ? (
                   <Button variant="outline" onClick={clearAll}>
-                    Clear all filters
+                    စစ်ထုတ်မှုအားလုံး ရှင်းမည်
                   </Button>
                 ) : undefined
               }

@@ -26,7 +26,13 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { assetUrl, getErrorMessage } from '@/lib/api-client'
-import { PROPERTY_TYPE_LABELS, PURPOSE_LABELS, REPORT_REASON_LABELS } from '@/lib/constants'
+import {
+  PROPERTY_TYPE_LABELS,
+  PURPOSE_LABELS,
+  REPORT_REASON_LABELS,
+  getCityLabel,
+  getTownshipLabel,
+} from '@/lib/constants'
 import { formatDate, formatLakhs } from '@/lib/format'
 import type { ListingCard } from '@/types/api'
 
@@ -47,7 +53,7 @@ export function AdminPage() {
   const approveListing = useMutation({
     mutationFn: (id: string) => adminApi.approveListing(id),
     onSuccess: () => {
-      toast.success('Listing approved and published.')
+      toast.success('ကြော်ငြာကို အတည်ပြုပြီး လွှင့်တင်လိုက်ပါပြီ။')
       invalidateAll()
     },
     onError: (err) => toast.error(getErrorMessage(err)),
@@ -57,7 +63,7 @@ export function AdminPage() {
     mutationFn: ({ id, reason }: { id: string; reason: string }) =>
       adminApi.rejectListing(id, reason),
     onSuccess: () => {
-      toast.success('Listing rejected.')
+      toast.success('ကြော်ငြာကို ငြင်းပယ်လိုက်ပါပြီ။')
       setRejectTarget(null)
       setRejectReason('')
       invalidateAll()
@@ -68,7 +74,7 @@ export function AdminPage() {
   const approveAgent = useMutation({
     mutationFn: (userId: string) => adminApi.approveAgent(userId),
     onSuccess: () => {
-      toast.success('Agent verification approved.')
+      toast.success('အကျိုးဆောင် အတည်ပြုချက်ကို ခွင့်ပြုလိုက်ပါပြီ။')
       invalidateAll()
     },
     onError: (err) => toast.error(getErrorMessage(err)),
@@ -77,7 +83,7 @@ export function AdminPage() {
   const rejectAgent = useMutation({
     mutationFn: (userId: string) => adminApi.rejectAgent(userId),
     onSuccess: () => {
-      toast.success('Agent verification rejected.')
+      toast.success('အကျိုးဆောင် အတည်ပြုချက်ကို ငြင်းပယ်လိုက်ပါပြီ။')
       invalidateAll()
     },
     onError: (err) => toast.error(getErrorMessage(err)),
@@ -86,7 +92,7 @@ export function AdminPage() {
   const resolveReport = useMutation({
     mutationFn: (id: string) => adminApi.resolveReport(id),
     onSuccess: () => {
-      toast.success('Report marked as resolved.')
+      toast.success('တိုင်ကြားချက်ကို ဖြေရှင်းပြီးအဖြစ် မှတ်သားပြီးပါပြီ။')
       invalidateAll()
     },
     onError: (err) => toast.error(getErrorMessage(err)),
@@ -100,9 +106,9 @@ export function AdminPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Admin Dashboard</h1>
+        <h1 className="text-2xl font-bold tracking-tight">အက်ဒမင် စီမံခန့်ခွဲမှု</h1>
         <p className="text-sm text-muted-foreground">
-          Moderate pending listings, review agent verification requests, and resolve reports.
+          စိစစ်ဆဲ ကြော်ငြာများ၊ အကျိုးဆောင် အတည်ပြုချက် တောင်းခံလွှာများနှင့် တိုင်ကြားချက်များကို စီမံခန့်ခွဲပါ။
         </p>
       </div>
 
@@ -111,7 +117,7 @@ export function AdminPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-              <Users className="size-4" /> Total Users
+              <Users className="size-4" /> စုစုပေါင်း အသုံးပြုသူ
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -126,7 +132,7 @@ export function AdminPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-xs font-medium text-muted-foreground">
-              Pending Moderation
+              စိစစ်ရန် ကျန်ရှိသော ကြော်ငြာ
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -141,7 +147,7 @@ export function AdminPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-xs font-medium text-muted-foreground">
-              Active Listings
+              တင်ထားဆဲ ကြော်ငြာ
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -156,7 +162,7 @@ export function AdminPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-              <Flag className="size-4" /> Pending Reports
+              <Flag className="size-4" /> ဖြေရှင်းရန် ကျန်ရှိသော တိုင်ကြားချက်
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -173,13 +179,13 @@ export function AdminPage() {
       <Tabs defaultValue="moderation" className="space-y-4">
         <TabsList>
           <TabsTrigger value="moderation">
-            Moderation ({pendingListings.length})
+            ကြော်ငြာစိစစ်ရန် ({pendingListings.length})
           </TabsTrigger>
           <TabsTrigger value="agents">
-            Agent Requests ({agentRequests.length})
+            အကျိုးဆောင် တောင်းခံလွှာ ({agentRequests.length})
           </TabsTrigger>
           <TabsTrigger value="reports">
-            Reports ({reports.length})
+            တိုင်ကြားချက်များ ({reports.length})
           </TabsTrigger>
         </TabsList>
 
@@ -217,7 +223,7 @@ export function AdminPage() {
                         {formatLakhs(item.priceMmk, item.purpose)}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {item.township.name}, {item.township.city.name} · By {item.owner.name}
+                        {getTownshipLabel(item.township)}၊ {getCityLabel(item.township.city)} · တင်သူ - {item.owner.name}
                       </p>
                     </div>
                     <div className="flex gap-2">
@@ -227,7 +233,7 @@ export function AdminPage() {
                         onClick={() => approveListing.mutate(item.id)}
                       >
                         <Check className="size-4" />
-                        Approve
+                        အတည်ပြုမည်
                       </Button>
                       <Button
                         size="sm"
@@ -235,7 +241,7 @@ export function AdminPage() {
                         onClick={() => setRejectTarget(item)}
                       >
                         <X className="size-4" />
-                        Reject
+                        ငြင်းပယ်မည်
                       </Button>
                     </div>
                   </CardContent>
@@ -244,8 +250,8 @@ export function AdminPage() {
             })
           ) : (
             <EmptyState
-              title="Moderation queue is clear"
-              description="No pending listings waiting for review."
+              title="စိစစ်ရန် ကြော်ငြာ မရှိပါ"
+              description="စိစစ်ရန် စောင့်ဆိုင်းနေသော ကြော်ငြာ မရှိတော့ပါ။"
             />
           )}
         </TabsContent>
@@ -264,10 +270,10 @@ export function AdminPage() {
                       <span className="font-semibold">{req.name}</span>
                     </div>
                     <p className="text-sm">
-                      Agency: <span className="font-medium">{req.agencyName ?? '—'}</span>
+                      လုပ်ငန်းအမည်: <span className="font-medium">{req.agencyName ?? '—'}</span>
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {req.email} · {req.phone} · Requested {formatDate(req.createdAt)}
+                      {req.email} · {req.phone} · တောင်းခံသည့်ရက် {formatDate(req.createdAt)}
                     </p>
                   </div>
                   <div className="flex gap-2">
@@ -277,7 +283,7 @@ export function AdminPage() {
                       onClick={() => approveAgent.mutate(req.id)}
                     >
                       <Check className="size-4" />
-                      Approve
+                      အတည်ပြုမည်
                     </Button>
                     <Button
                       size="sm"
@@ -286,7 +292,7 @@ export function AdminPage() {
                       onClick={() => rejectAgent.mutate(req.id)}
                     >
                       <X className="size-4" />
-                      Reject
+                      ငြင်းပယ်မည်
                     </Button>
                   </div>
                 </CardContent>
@@ -294,8 +300,8 @@ export function AdminPage() {
             ))
           ) : (
             <EmptyState
-              title="No pending agent requests"
-              description="All agent verification requests have been processed."
+              title="အကျိုးဆောင် တောင်းခံလွှာ မရှိပါ"
+              description="အကျိုးဆောင် အတည်ပြုချက် တောင်းခံလွှာအားလုံးကို စိစစ်ပြီးပါပြီ။"
             />
           )}
         </TabsContent>
@@ -318,13 +324,13 @@ export function AdminPage() {
                         to={`/listings/${rep.listing.id}`}
                         className="block text-sm text-primary hover:underline"
                       >
-                        Listing: {rep.listing.title}
+                        ကြော်ငြာ: {rep.listing.title}
                       </Link>
                     )}
                     {rep.note && <p className="text-sm text-muted-foreground">{rep.note}</p>}
                     <p className="text-xs text-muted-foreground">
-                      Reported {formatDate(rep.createdAt)}
-                      {rep.reporter ? ` by ${rep.reporter.name}` : ' (guest)'}
+                      တိုင်ကြားသည့်ရက် {formatDate(rep.createdAt)}
+                      {rep.reporter ? ` · ${rep.reporter.name}` : ' (ဧည့်သည်)'}
                     </p>
                   </div>
                   <Button
@@ -334,15 +340,15 @@ export function AdminPage() {
                     onClick={() => resolveReport.mutate(rep.id)}
                   >
                     <Check className="size-4" />
-                    Mark Resolved
+                    ဖြေရှင်းပြီး
                   </Button>
                 </CardContent>
               </Card>
             ))
           ) : (
             <EmptyState
-              title="No unresolved reports"
-              description="All listing reports have been resolved."
+              title="မဖြေရှင်းရသေးသော တိုင်ကြားချက် မရှိပါ"
+              description="တိုင်ကြားချက်အားလုံးကို ဖြေရှင်းပြီးပါပြီ။"
             />
           )}
         </TabsContent>
@@ -360,21 +366,21 @@ export function AdminPage() {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Reject Listing</DialogTitle>
+            <DialogTitle>ကြော်ငြာ ငြင်းပယ်ရန်</DialogTitle>
             <DialogDescription>
-              Provide a reason for rejecting &ldquo;{rejectTarget?.title}&rdquo;. The owner will see
-              this message.
+              &ldquo;{rejectTarget?.title}&rdquo; ကို ငြင်းပယ်ရသည့် အကြောင်းရင်းကို ရေးသားပါ။
+              ကြော်ငြာပိုင်ရှင်က ဤမှတ်ချက်ကို မြင်တွေ့ရမည်ဖြစ်ပါသည်။
             </DialogDescription>
           </DialogHeader>
           <Textarea
             rows={3}
-            placeholder="e.g. Blurry photos, incomplete address, or unrealistic price..."
+            placeholder="ဥပမာ - ဓာတ်ပုံများ မကြည်လင်ပါ၊ လိပ်စာ မပြည့်စုံပါ..."
             value={rejectReason}
             onChange={(e) => setRejectReason(e.target.value)}
           />
           <DialogFooter>
             <Button variant="outline" onClick={() => setRejectTarget(null)}>
-              Cancel
+              မလုပ်တော့ပါ
             </Button>
             <Button
               variant="destructive"
@@ -384,7 +390,7 @@ export function AdminPage() {
                 rejectListing.mutate({ id: rejectTarget.id, reason: rejectReason.trim() })
               }
             >
-              {rejectListing.isPending ? 'Rejecting...' : 'Reject Listing'}
+              {rejectListing.isPending ? 'ငြင်းပယ်နေသည်...' : 'ငြင်းပယ်မည်'}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -28,20 +28,25 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { assetUrl, getErrorMessage } from '@/lib/api-client'
-import { PROPERTY_TYPE_LABELS, PURPOSE_LABELS } from '@/lib/constants'
+import {
+  PROPERTY_TYPE_LABELS,
+  PURPOSE_LABELS,
+  getCityLabel,
+  getTownshipLabel,
+} from '@/lib/constants'
 import { formatDate, formatLakhs } from '@/lib/format'
 import type { ListingCard, ListingStatus } from '@/types/api'
 
 type StatusTab = 'ALL' | ListingStatus
 
 const STATUS_TABS: Array<{ value: StatusTab; label: string }> = [
-  { value: 'ALL', label: 'All' },
-  { value: 'ACTIVE', label: 'Active' },
-  { value: 'PENDING', label: 'Pending' },
-  { value: 'REJECTED', label: 'Rejected' },
-  { value: 'SOLD', label: 'Sold' },
-  { value: 'RENTED', label: 'Rented' },
-  { value: 'EXPIRED', label: 'Expired' },
+  { value: 'ALL', label: 'အားလုံး' },
+  { value: 'ACTIVE', label: 'တင်ထားဆဲ' },
+  { value: 'PENDING', label: 'စိစစ်ဆဲ' },
+  { value: 'REJECTED', label: 'ငြင်းပယ်ခံရ' },
+  { value: 'SOLD', label: 'ရောင်းပြီး' },
+  { value: 'RENTED', label: 'ငှားပြီး' },
+  { value: 'EXPIRED', label: 'သက်တမ်းကုန်' },
 ]
 
 export function DashboardPage() {
@@ -60,7 +65,7 @@ export function DashboardPage() {
     mutationFn: ({ id, status }: { id: string; status: 'SOLD' | 'RENTED' }) =>
       listingsApi.setStatus(id, status),
     onSuccess: (_, vars) => {
-      toast.success(`Listing marked as ${vars.status.toLowerCase()}.`)
+      toast.success(vars.status === 'SOLD' ? 'ရောင်းပြီးအဖြစ် မှတ်သားပြီးပါပြီ။' : 'ငှားပြီးအဖြစ် မှတ်သားပြီးပါပြီ။')
       invalidate()
     },
     onError: (err) => toast.error(getErrorMessage(err)),
@@ -69,7 +74,7 @@ export function DashboardPage() {
   const renewMutation = useMutation({
     mutationFn: (id: string) => listingsApi.renew(id),
     onSuccess: () => {
-      toast.success('Listing renewed and submitted for review.')
+      toast.success('ကြော်ငြာသက်တမ်းတိုးပြီး စိစစ်ရန် ပေးပို့ပြီးပါပြီ။')
       invalidate()
     },
     onError: (err) => toast.error(getErrorMessage(err)),
@@ -78,7 +83,7 @@ export function DashboardPage() {
   const deleteMutation = useMutation({
     mutationFn: (id: string) => listingsApi.remove(id),
     onSuccess: () => {
-      toast.success('Listing deleted.')
+      toast.success('ကြော်ငြာကို ဖျက်ပြီးပါပြီ။')
       setDeleteTarget(null)
       invalidate()
     },
@@ -91,15 +96,15 @@ export function DashboardPage() {
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">My Listings</h1>
+          <h1 className="text-2xl font-bold tracking-tight">ကျွန်ုပ်၏ ကြော်ငြာများ</h1>
           <p className="text-sm text-muted-foreground">
-            Manage your posted properties, check approval status, or renew expired listings.
+            တင်ထားသော ကြော်ငြာများကို စီမံခန့်ခွဲခြင်း၊ အတည်ပြုမှုအခြေအနေ စစ်ဆေးခြင်းနှင့် သက်တမ်းတိုးခြင်းများ ပြုလုပ်နိုင်ပါသည်။
           </p>
         </div>
         <Button asChild>
           <Link to="/dashboard/listings/new">
             <PlusCircle className="size-4" />
-            Post Property
+            ကြော်ငြာတင်မည်
           </Link>
         </Button>
       </div>
@@ -168,15 +173,15 @@ export function DashboardPage() {
                       </p>
 
                       <p className="text-xs text-muted-foreground">
-                        {item.township.name}, {item.township.city.name}
-                        {item.expiresAt && ` · Expires ${formatDate(item.expiresAt)}`}
+                        {getTownshipLabel(item.township)}၊ {getCityLabel(item.township.city)}
+                        {item.expiresAt && ` · သက်တမ်းကုန်ရက် ${formatDate(item.expiresAt)}`}
                       </p>
 
                       {status === 'REJECTED' && item.rejectionReason && (
-                        <div className="mt-2 flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
+                        <div className="mt-2 flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800 dark:border-red-800 dark:bg-red-950/50 dark:text-red-300">
                           <AlertCircle className="mt-0.5 size-4 shrink-0" />
                           <div>
-                            <span className="font-semibold">Rejection reason: </span>
+                            <span className="font-semibold">ငြင်းပယ်ရသည့် အကြောင်းရင်း: </span>
                             {item.rejectionReason}
                           </div>
                         </div>
@@ -187,7 +192,7 @@ export function DashboardPage() {
                       <Button asChild size="sm" variant="outline">
                         <Link to={`/dashboard/listings/${item.id}/edit`}>
                           <Edit className="size-3.5" />
-                          Edit
+                          ပြင်ဆင်မည်
                         </Link>
                       </Button>
 
@@ -204,7 +209,7 @@ export function DashboardPage() {
                           }
                         >
                           <CheckCircle2 className="size-3.5" />
-                          {item.purpose === 'SALE' ? 'Mark Sold' : 'Mark Rented'}
+                          {item.purpose === 'SALE' ? 'ရောင်းပြီး' : 'ငှားပြီး'}
                         </Button>
                       )}
 
@@ -216,7 +221,7 @@ export function DashboardPage() {
                           onClick={() => renewMutation.mutate(item.id)}
                         >
                           <RefreshCw className="size-3.5" />
-                          Renew
+                          သက်တမ်းတိုးမည်
                         </Button>
                       )}
 
@@ -227,7 +232,7 @@ export function DashboardPage() {
                         onClick={() => setDeleteTarget(item)}
                       >
                         <Trash2 className="size-3.5" />
-                        Delete
+                        ဖျက်မည်
                       </Button>
                     </div>
                   </div>
@@ -238,15 +243,15 @@ export function DashboardPage() {
         </div>
       ) : (
         <EmptyState
-          title="No listings here"
+          title="ကြော်ငြာ မရှိသေးပါ"
           description={
             statusTab === 'ALL'
-              ? 'You have not posted any properties yet.'
-              : `You have no ${statusTab.toLowerCase()} listings.`
+              ? 'သင်သည် အိမ်ခြံမြေ ကြော်ငြာ မတင်ရသေးပါ။'
+              : 'ဤအခြေအနေတွင် ကြော်ငြာ မရှိပါ။'
           }
           action={
             <Button asChild>
-              <Link to="/dashboard/listings/new">Post your first property</Link>
+              <Link to="/dashboard/listings/new">ပထမဆုံး ကြော်ငြာတင်မည်</Link>
             </Button>
           }
         />
@@ -256,22 +261,22 @@ export function DashboardPage() {
       <Dialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete listing?</DialogTitle>
+            <DialogTitle>ကြော်ငြာကို ဖျက်မည်လား?</DialogTitle>
             <DialogDescription>
-              This will permanently delete &ldquo;{deleteTarget?.title}&rdquo; and all its photos.
-              This action cannot be undone.
+              &ldquo;{deleteTarget?.title}&rdquo; နှင့် ဓာတ်ပုံများအားလုံးကို အပြီးတိုင် ဖျက်ပစ်ပါမည်။
+              ပြန်လည်ရယူနိုင်မည် မဟုတ်ပါ။
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleteTarget(null)}>
-              Cancel
+              မလုပ်တော့ပါ
             </Button>
             <Button
               variant="destructive"
               disabled={deleteMutation.isPending}
               onClick={() => deleteTarget && deleteMutation.mutate(deleteTarget.id)}
             >
-              {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
+              {deleteMutation.isPending ? 'ဖျက်နေသည်...' : 'ဖျက်မည်'}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -70,7 +70,7 @@ export function ProfilePage() {
         agencyName: values.agencyName?.trim() || null,
       })
       setUser(updated)
-      toast.success('Profile updated.')
+      toast.success('ပရိုဖိုင် အချက်အလက်များကို သိမ်းဆည်းပြီးပါပြီ။')
     } catch (err) {
       toast.error(getErrorMessage(err))
     }
@@ -82,7 +82,7 @@ export function ProfilePage() {
         agencyName: values.agencyName.trim(),
       })
       setUser(updated)
-      toast.success('Agent verification request submitted.')
+      toast.success('အကျိုးဆောင် အတည်ပြုချက် တောင်းခံလွှာ ပေးပို့ပြီးပါပြီ။')
     } catch (err) {
       toast.error(getErrorMessage(err))
     }
@@ -93,17 +93,17 @@ export function ProfilePage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Profile &amp; Contact Info</h1>
+        <h1 className="text-2xl font-bold tracking-tight">ပရိုဖိုင်နှင့် ဆက်သွယ်ရန် အချက်အလက်</h1>
         <p className="text-sm text-muted-foreground">
-          Buyers use your phone, Viber, and Messenger details to contact you on your listings.
+          ဝယ်သူ/ငှားသူများသည် သင့်ကြော်ငြာများမှတစ်ဆင့် ဖုန်း၊ Viber နှင့် Messenger တို့ဖြင့် ဆက်သွယ်နိုင်ပါသည်။
         </p>
       </div>
 
       {/* Profile Form */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Contact Details</CardTitle>
-          <CardDescription>Signed in as {user.email}</CardDescription>
+          <CardTitle className="text-lg">ဆက်သွယ်ရန် အချက်အလက်များ</CardTitle>
+          <CardDescription>အကောင့်: {user.email}</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...profileForm}>
@@ -114,7 +114,7 @@ export function ProfilePage() {
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Name</FormLabel>
+                      <FormLabel>အမည်</FormLabel>
                       <FormControl>
                         <Input {...field} />
                       </FormControl>
@@ -127,7 +127,7 @@ export function ProfilePage() {
                   name="phone"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Phone</FormLabel>
+                      <FormLabel>ဖုန်းနံပါတ်</FormLabel>
                       <FormControl>
                         <Input placeholder="09123456789" {...field} />
                       </FormControl>
@@ -143,11 +143,11 @@ export function ProfilePage() {
                   name="viberPhone"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Viber Phone (optional)</FormLabel>
+                      <FormLabel>Viber ဖုန်း (ထည့်လိုကထည့်ပါ)</FormLabel>
                       <FormControl>
                         <Input placeholder="09123456789" {...field} />
                       </FormControl>
-                      <FormDescription>Enables the &ldquo;Chat on Viber&rdquo; button.</FormDescription>
+                      <FormDescription>&ldquo;Viber ဖြင့် စကားပြောမည်&rdquo; ခလုတ်ကို ဖွင့်ပေးပါသည်။</FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -157,11 +157,11 @@ export function ProfilePage() {
                   name="messengerUsername"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Messenger Username (optional)</FormLabel>
+                      <FormLabel>Messenger Username (ထည့်လိုကထည့်ပါ)</FormLabel>
                       <FormControl>
                         <Input placeholder="username" {...field} />
                       </FormControl>
-                      <FormDescription>Used for m.me/username links.</FormDescription>
+                      <FormDescription>m.me/username လင့်ခ်အတွက် အသုံးပြုပါသည်။</FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -173,7 +173,7 @@ export function ProfilePage() {
                 name="agencyName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Agency Name (optional)</FormLabel>
+                    <FormLabel>အကျိုးဆောင်လုပ်ငန်းအမည် (ထည့်လိုကထည့်ပါ)</FormLabel>
                     <FormControl>
                       <Input placeholder="Golden Land Real Estate" {...field} />
                     </FormControl>
@@ -183,7 +183,7 @@ export function ProfilePage() {
               />
 
               <Button type="submit" disabled={profileForm.formState.isSubmitting}>
-                {profileForm.formState.isSubmitting ? 'Saving...' : 'Save Changes'}
+                {profileForm.formState.isSubmitting ? 'သိမ်းဆည်းနေသည်...' : 'ပြောင်းလဲမှုများ သိမ်းမည်'}
               </Button>
             </form>
           </Form>
@@ -194,35 +194,35 @@ export function ProfilePage() {
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
-            <CardTitle className="text-lg">Agent Verification</CardTitle>
+            <CardTitle className="text-lg">အကျိုးဆောင် အတည်ပြုချက်</CardTitle>
             {user.agentVerification === 'APPROVED' && <VerifiedBadge />}
           </div>
           <CardDescription>
-            Verified agents display a trusted badge on all their property listings.
+            အသိအမှတ်ပြု အကျိုးဆောင်များ၏ ကြော်ငြာတိုင်းတွင် ယုံကြည်စိတ်ချရသော တံဆိပ် ပြသပေးပါသည်။
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {user.agentVerification === 'APPROVED' && (
-            <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
+            <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
               <BadgeCheck className="size-5 shrink-0" />
               <span>
-                Your account is verified as an agent
-                {user.agencyName ? ` (${user.agencyName})` : ''}.
+                သင့်အကောင့်ကို အသိအမှတ်ပြု အကျိုးဆောင်အဖြစ် အတည်ပြုပြီးပါပြီ
+                {user.agencyName ? ` (${user.agencyName})` : ''}။
               </span>
             </div>
           )}
 
           {user.agentVerification === 'PENDING' && (
-            <div className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+            <div className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300">
               <Clock className="size-5 shrink-0" />
-              <span>Your agent verification request is pending admin review.</span>
+              <span>သင့်အကျိုးဆောင် အတည်ပြုချက် တောင်းခံလွှာကို အက်ဒမင်မှ စိစစ်နေပါသည်။</span>
             </div>
           )}
 
           {user.agentVerification === 'REJECTED' && (
-            <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+            <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950/50 dark:text-red-300">
               <ShieldAlert className="size-5 shrink-0" />
-              <span>Your previous verification request was rejected. You may submit a new one.</span>
+              <span>ယခင် တောင်းခံလွှာကို ငြင်းပယ်ခံထားရပါသည်။ အသစ်ပြန်လည် တင်သွင်းနိုင်ပါသည်။</span>
             </div>
           )}
 
@@ -237,16 +237,16 @@ export function ProfilePage() {
                   name="agencyName"
                   render={({ field }) => (
                     <FormItem className="flex-1">
-                      <FormLabel>Agency Name</FormLabel>
+                      <FormLabel>အကျိုးဆောင်လုပ်ငန်းအမည်</FormLabel>
                       <FormControl>
-                        <Input placeholder="Enter your real estate agency name" {...field} />
+                        <Input placeholder="သင့်အိမ်ခြံမြေ အကျိုးဆောင်လုပ်ငန်းအမည် ထည့်ပါ" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
                 <Button type="submit" disabled={verifyForm.formState.isSubmitting}>
-                  {verifyForm.formState.isSubmitting ? 'Submitting...' : 'Request Verification'}
+                  {verifyForm.formState.isSubmitting ? 'တင်သွင်းနေသည်...' : 'အတည်ပြုချက် တောင်းခံမည်'}
                 </Button>
               </form>
             </Form>
