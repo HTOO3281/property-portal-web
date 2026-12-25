@@ -4,6 +4,7 @@ import { Layout } from '@/components/layout/Layout'
 import { AdminRoute, GuestRoute, ProtectedRoute } from '@/components/ProtectedRoute'
 import { Toaster } from '@/components/ui/sonner'
 import { AuthProvider } from '@/context/auth'
+import { LanguageProvider } from '@/context/language'
 import { ThemeProvider } from '@/context/theme'
 import { AdminPage } from '@/pages/AdminPage'
 import { DashboardPage } from '@/pages/DashboardPage'
@@ -29,7 +30,8 @@ const queryClient = new QueryClient({
 export function App() {
   return (
     <ThemeProvider>
-      <QueryClientProvider client={queryClient}>
+      <LanguageProvider>
+        <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <BrowserRouter>
           <Layout>
@@ -106,6 +108,7 @@ export function App() {
           <Toaster />
         </AuthProvider>
       </QueryClientProvider>
+      </LanguageProvider>
     </ThemeProvider>
   )
 }

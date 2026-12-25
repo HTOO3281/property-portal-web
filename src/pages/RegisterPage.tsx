@@ -14,10 +14,12 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { useAuth } from '@/context/auth'
+import { useLanguage } from '@/context/language'
 import { getErrorMessage } from '@/lib/api-client'
 import { registerSchema, type RegisterFormValues } from '@/lib/schemas'
 
 export function RegisterPage() {
+  const { language, t } = useLanguage()
   const { register } = useAuth()
   const navigate = useNavigate()
 
@@ -29,7 +31,7 @@ export function RegisterPage() {
   const onSubmit = async (values: RegisterFormValues) => {
     try {
       await register(values)
-      toast.success('အကောင့်ဖွင့်ခြင်း အောင်မြင်ပါသည်!')
+      toast.success(t('auth.registerSuccess'))
       navigate('/dashboard', { replace: true })
     } catch (err) {
       toast.error(getErrorMessage(err))
@@ -40,8 +42,8 @@ export function RegisterPage() {
     <div className="mx-auto flex max-w-md px-4 py-12 sm:py-16">
       <Card className="w-full">
         <CardHeader>
-          <CardTitle className="text-2xl">အကောင့်အသစ် ဖွင့်ရန်</CardTitle>
-          <CardDescription>ရန်ကုန်နှင့် မန္တလေးမြို့များတွင် အိမ်ခြံမြေ အရောင်း/အငှား ကြော်ငြာများ တင်နိုင်ပါသည်။</CardDescription>
+          <CardTitle className="text-2xl">{t('auth.registerTitle')}</CardTitle>
+          <CardDescription>{t('auth.registerSubtitle')}</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -51,9 +53,13 @@ export function RegisterPage() {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>အမည်အပြည့်အစုံ</FormLabel>
+                    <FormLabel>{t('auth.name')}</FormLabel>
                     <FormControl>
-                      <Input placeholder="ကိုအောင်" autoComplete="name" {...field} />
+                      <Input
+                        placeholder={{ my: 'ကိုအောင်', en: 'Aung Aung', ja: 'アウン' }[language]}
+                        autoComplete="name"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -64,7 +70,7 @@ export function RegisterPage() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>အီးမေးလ်</FormLabel>
+                    <FormLabel>{t('auth.email')}</FormLabel>
                     <FormControl>
                       <Input type="email" placeholder="you@example.com" autoComplete="email" {...field} />
                     </FormControl>
@@ -77,7 +83,7 @@ export function RegisterPage() {
                 name="phone"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>ဖုန်းနံပါတ် (မြန်မာ)</FormLabel>
+                    <FormLabel>{t('auth.phone')}</FormLabel>
                     <FormControl>
                       <Input placeholder="09123456789" autoComplete="tel" {...field} />
                     </FormControl>
@@ -90,24 +96,35 @@ export function RegisterPage() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>စကားဝှက်</FormLabel>
+                    <FormLabel>{t('auth.password')}</FormLabel>
                     <FormControl>
-                      <Input type="password" placeholder="အနည်းဆုံး ၈ လုံး" autoComplete="new-password" {...field} />
+                      <Input
+                        type="password"
+                        placeholder={
+                          {
+                            my: 'အနည်းဆုံး ၈ လုံး',
+                            en: 'At least 8 characters',
+                            ja: '8文字以上',
+                          }[language]
+                        }
+                        autoComplete="new-password"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
               <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? 'အကောင့်ဖွင့်နေသည်...' : 'အကောင့်ဖွင့်မည်'}
+                {form.formState.isSubmitting ? t('auth.registering') : t('auth.registerBtn')}
               </Button>
             </form>
           </Form>
 
           <p className="mt-5 text-center text-sm text-muted-foreground">
-            အကောင့် ရှိပြီးသားလား?{' '}
+            {t('auth.haveAccount')}{' '}
             <Link to="/login" className="font-medium text-primary hover:underline">
-              အကောင့်ဝင်ရန်
+              {t('auth.loginLink')}
             </Link>
           </p>
         </CardContent>

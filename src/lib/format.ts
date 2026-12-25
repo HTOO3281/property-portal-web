@@ -1,3 +1,4 @@
+import type { Language } from '@/lib/i18n'
 import type { Purpose } from '@/types/api'
 
 export const MMK_PER_LAKH = 100_000
@@ -24,15 +25,31 @@ export function lakhsToMmk(lakhs: number): number {
  *   formatLakhs(350_000, 'SALE')     → "3.5 Lakhs"
  * Max 2 decimals, trailing zeros trimmed.
  */
-export function formatLakhs(priceMmk: number, purpose: Purpose): string {
+export function formatLakhs(
+  priceMmk: number,
+  purpose: Purpose,
+  lang: Language = 'my',
+): string {
   const safe = Number.isFinite(priceMmk) ? priceMmk : 0
-  const text = `${lakhsFormatter.format(mmkToLakhs(safe))} သိန်း`
+  const formatted = lakhsFormatter.format(mmkToLakhs(safe))
+  if (lang === 'en') {
+    const text = `${formatted} Lakhs`
+    return purpose === 'RENT' ? `${text} / month` : text
+  }
+  if (lang === 'ja') {
+    const text = `${formatted} ラック`
+    return purpose === 'RENT' ? `${text} / 月` : text
+  }
+  const text = `${formatted} သိန်း`
   return purpose === 'RENT' ? `${text} / လ` : text
 }
 
-/** Format an integer MMK amount with grouping, e.g. "1,200,000 ကျပ်". */
-export function formatMmk(priceMmk: number): string {
-  return `${new Intl.NumberFormat('en-US').format(priceMmk)} ကျပ်`
+/** Format an integer MMK amount with grouping. */
+export function formatMmk(priceMmk: number, lang: Language = 'my'): string {
+  const formatted = new Intl.NumberFormat('en-US').format(priceMmk)
+  if (lang === 'en') return `${formatted} MMK`
+  if (lang === 'ja') return `${formatted} MMK`
+  return `${formatted} ကျပ်`
 }
 
 /* ---------- Phones (Myanmar `09xxxxxxx`) ---------- */

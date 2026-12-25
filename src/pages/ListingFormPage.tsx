@@ -37,20 +37,21 @@ import {
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
+import { useLanguage } from '@/context/language'
 import { assetUrl, getErrorMessage } from '@/lib/api-client'
 import {
   ACCEPTED_IMAGE_TYPES,
   FURNISHINGS,
-  FURNISHING_LABELS,
+  FURNISHING_I18N,
   MAX_IMAGES,
   MAX_IMAGE_BYTES,
   NO_ROOMS_TYPES,
   OWNERSHIP_DOCS,
-  OWNERSHIP_DOC_LABELS,
+  OWNERSHIP_DOC_I18N,
   PLOT_TYPES,
   PROPERTY_TYPES,
-  PROPERTY_TYPE_LABELS,
-  PURPOSE_LABELS,
+  PROPERTY_TYPE_I18N,
+  PURPOSE_I18N,
   getCityLabel,
   getTownshipLabel,
 } from '@/lib/constants'
@@ -61,8 +62,6 @@ import {
   type ListingFormValues,
 } from '@/lib/schemas'
 import type { ListingImage, PropertyType, Purpose } from '@/types/api'
-
-const STEPS = ['အခြေခံ', 'အသေးစိတ်', 'တည်နေရာ', 'ဓာတ်ပုံများ', 'ပြန်လည်စစ်ဆေး'] as const
 
 const STEP_FIELDS: Record<number, Array<keyof ListingFormValues>> = {
   0: ['purpose', 'propertyType', 'title', 'description', 'priceLakhs', 'priceNegotiable'],
@@ -87,10 +86,19 @@ interface PendingPhoto {
 }
 
 export function ListingFormPage() {
+  const { language, t } = useLanguage()
   const { id } = useParams<{ id: string }>()
   const isEdit = !!id
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+
+  const steps = [
+    t('form.step1'),
+    t('form.step2'),
+    t('form.step3'),
+    t('form.step4'),
+    t('form.step5'),
+  ]
 
   const { data: cities = [], isLoading: citiesLoading } = useCities()
   const { data: existing, isLoading: listingLoading } = useListing(id)
@@ -203,7 +211,7 @@ export function ListingFormPage() {
       const valid = await form.trigger(fields)
       if (!valid) return
     }
-    setStep((s) => Math.min(STEPS.length - 1, s + 1))
+    setStep((s) => Math.min(steps.length - 1, s + 1))
   }
 
   const handleFileSelect = async (files: FileList | null) => {
@@ -211,18 +219,36 @@ export function ListingFormPage() {
     const currentCount = isEdit ? existingImages.length : pendingPhotos.length
     const remaining = MAX_IMAGES - currentCount
     if (remaining <= 0) {
-      toast.error(`အများဆုံး ဓာတ်ပုံ ${MAX_IMAGES} ပုံသာ တင်နိုင်ပါသည်။`)
+      toast.error(
+        {
+          my: `အများဆုံး ဓာတ်ပုံ ${MAX_IMAGES} ပုံသာ တင်နိုင်ပါသည်။`,
+          en: `You can upload up to ${MAX_IMAGES} photos.`,
+          ja: `写真は最大${MAX_IMAGES}枚までアップロードできます。`,
+        }[language],
+      )
       return
     }
 
     const validFiles: File[] = []
     for (const file of Array.from(files).slice(0, remaining)) {
       if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
-        toast.error(`${file.name}: JPG, PNG နှင့် WebP ဓာတ်ပုံများသာ တင်နိုင်ပါသည်။`)
+        toast.error(
+          {
+            my: `${file.name}: JPG, PNG နှင့် WebP ဓာတ်ပုံများသာ တင်နိုင်ပါသည်။`,
+            en: `${file.name}: Only JPG, PNG, and WebP images are supported.`,
+            ja: `${file.name}: JPG、PNG、WebP形式のみ対応しています。`,
+          }[language],
+        )
         continue
       }
       if (file.size > MAX_IMAGE_BYTES) {
-        toast.error(`${file.name}: 5 MB ထက် ကျော်လွန်နေပါသည်။`)
+        toast.error(
+          {
+            my: `${file.name}: 5 MB ထက် ကျော်လွန်နေပါသည်။`,
+            en: `${file.name}: Exceeds 5 MB limit.`,
+            ja: `${file.name}: 5MBの上限を超えています。`,
+          }[language],
+        )
         continue
       }
       validFiles.push(file)
@@ -239,7 +265,13 @@ export function ListingFormPage() {
             ? res.images
             : existingImages
         setExistingImages(updatedImages)
-        toast.success('ဓာတ်ပုံများ တင်ပြီးပါပြီ။')
+        toast.success(
+          {
+            my: 'ဓာတ်ပုံများ တင်ပြီးပါပြီ။',
+            en: 'Photos uploaded.',
+            ja: '写真をアップロードしました。',
+          }[language],
+        )
         queryClient.invalidateQueries({ queryKey: ['listing', id] })
       } catch (err) {
         toast.error(getErrorMessage(err))
@@ -277,7 +309,13 @@ export function ListingFormPage() {
     try {
       await listingsApi.deleteImage(id, imageId)
       setExistingImages((prev) => prev.filter((img) => img.id !== imageId))
-      toast.success('ဓာတ်ပုံကို ဖယ်ရှားပြီးပါပြီ။')
+      toast.success(
+        {
+          my: 'ဓာတ်ပုံကို ဖယ်ရှားပြီးပါပြီ။',
+          en: 'Photo removed.',
+          ja: '写真を削除しました。',
+        }[language],
+      )
     } catch (err) {
       toast.error(getErrorMessage(err))
     }
@@ -309,7 +347,7 @@ export function ListingFormPage() {
         await listingsApi.update(id, payload)
         queryClient.invalidateQueries({ queryKey: ['my-listings'] })
         queryClient.invalidateQueries({ queryKey: ['listing', id] })
-        toast.success('ကြော်ငြာကို ပြင်ဆင်ပြီးပါပြီ။')
+        toast.success(t('form.updatedMsg'))
         navigate('/dashboard')
       } else {
         const created = await listingsApi.create(payload)
@@ -322,7 +360,7 @@ export function ListingFormPage() {
           )
         }
         queryClient.invalidateQueries({ queryKey: ['my-listings'] })
-        toast.success('ကြော်ငြာတင်ပြီး စိစစ်ရန် ပေးပို့ပြီးပါပြီ!')
+        toast.success(t('form.createdMsg'))
         navigate('/dashboard')
       }
     } catch (err) {
@@ -352,18 +390,26 @@ export function ListingFormPage() {
     <div className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">
-          {isEdit ? 'ကြော်ငြာ ပြင်ဆင်ရန်' : 'အိမ်ခြံမြေ ကြော်ငြာတင်ရန်'}
+          {isEdit ? t('form.editTitle') : t('form.createTitle')}
         </h1>
         <p className="text-sm text-muted-foreground">
           {isEdit
-            ? 'တင်ထားဆဲ ကြော်ငြာကို ပြင်ဆင်ပါက အက်ဒမင်မှ ပြန်လည်စိစစ်မည် ဖြစ်ပါသည်။'
-            : 'အောက်ပါ အချက်အလက်များကို ဖြည့်သွင်းပါ။ ကြော်ငြာအသစ်များကို စိစစ်ပြီးမှ လွှင့်တင်ပေးပါမည်။'}
+            ? {
+                my: 'တင်ထားဆဲ ကြော်ငြာကို ပြင်ဆင်ပါက အက်ဒမင်မှ ပြန်လည်စိစစ်မည် ဖြစ်ပါသည်။',
+                en: 'Editing an active listing will send it back for admin review.',
+                ja: '公開中の物件を編集すると、再度管理者の審査対象となります。',
+              }[language]
+            : {
+                my: 'အောက်ပါ အချက်အလက်များကို ဖြည့်သွင်းပါ။ ကြော်ငြာအသစ်များကို စိစစ်ပြီးမှ လွှင့်တင်ပေးပါမည်။',
+                en: 'Fill in the details below. New listings are reviewed before going live.',
+                ja: '以下の項目をご入力ください。新規物件は審査後に公開されます。',
+              }[language]}
         </p>
       </div>
 
       {/* Step Indicator */}
       <div className="grid grid-cols-5 gap-2">
-        {STEPS.map((label, idx) => (
+        {steps.map((label, idx) => (
           <button
             key={label}
             type="button"
@@ -386,9 +432,15 @@ export function ListingFormPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>{STEPS[step]}</CardTitle>
+          <CardTitle>{steps[step]}</CardTitle>
           <CardDescription>
-            အဆင့် {step + 1} / {STEPS.length}
+            {
+              {
+                my: `အဆင့် ${step + 1} / ${steps.length}`,
+                en: `Step ${step + 1} of ${steps.length}`,
+                ja: `ステップ ${step + 1} / ${steps.length}`,
+              }[language]
+            }
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -403,7 +455,7 @@ export function ListingFormPage() {
                       name="purpose"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>အမျိုးအစား</FormLabel>
+                          <FormLabel>{t('form.purpose')}</FormLabel>
                           <Select
                             value={field.value}
                             onValueChange={(v) => handlePurposeChange(v as Purpose)}
@@ -414,8 +466,8 @@ export function ListingFormPage() {
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              <SelectItem value="SALE">အရောင်း</SelectItem>
-                              <SelectItem value="RENT">အငှား</SelectItem>
+                              <SelectItem value="SALE">{PURPOSE_I18N[language].SALE}</SelectItem>
+                              <SelectItem value="RENT">{PURPOSE_I18N[language].RENT}</SelectItem>
                             </SelectContent>
                           </Select>
                           <FormMessage />
@@ -428,7 +480,7 @@ export function ListingFormPage() {
                       name="propertyType"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>အိမ်ခြံမြေ ပုံစံ</FormLabel>
+                          <FormLabel>{t('form.propertyType')}</FormLabel>
                           <Select
                             value={field.value}
                             onValueChange={(v) => handlePropertyTypeChange(v as PropertyType)}
@@ -441,7 +493,7 @@ export function ListingFormPage() {
                             <SelectContent>
                               {PROPERTY_TYPES.map((type) => (
                                 <SelectItem key={type} value={type}>
-                                  {PROPERTY_TYPE_LABELS[type]}
+                                  {PROPERTY_TYPE_I18N[language][type]}
                                 </SelectItem>
                               ))}
                             </SelectContent>
@@ -457,14 +509,19 @@ export function ListingFormPage() {
                     name="title"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>ခေါင်းစဉ်</FormLabel>
+                        <FormLabel>{t('form.title')}</FormLabel>
                         <FormControl>
-                          <Input
-                            placeholder="ဥပမာ - Junction City အနီး အိပ်ခန်း ၂ ခန်းပါ ကွန်ဒို"
-                            {...field}
-                          />
+                          <Input placeholder={t('form.titlePlaceholder')} {...field} />
                         </FormControl>
-                        <FormDescription>စာလုံး ၁၀–၁၂၀ လုံး</FormDescription>
+                        <FormDescription>
+                          {
+                            {
+                              my: 'စာလုံး ၁၀–၁၂၀ လုံး',
+                              en: '10–120 characters',
+                              ja: '10〜120文字',
+                            }[language]
+                          }
+                        </FormDescription>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -475,15 +532,23 @@ export function ListingFormPage() {
                     name="description"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>အသေးစိတ် ဖော်ပြချက်</FormLabel>
+                        <FormLabel>{t('form.description')}</FormLabel>
                         <FormControl>
                           <Textarea
                             rows={5}
-                            placeholder="အခန်းဖွဲ့စည်းပုံ၊ အနီးနားရှိ ထင်ရှားသောနေရာများ၊ ဝန်ဆောင်မှုများနှင့် စည်းကမ်းချက်များကို ဖော်ပြပါ..."
+                            placeholder={t('form.descriptionPlaceholder')}
                             {...field}
                           />
                         </FormControl>
-                        <FormDescription>စာလုံး ၃၀–၅၀၀၀ လုံး</FormDescription>
+                        <FormDescription>
+                          {
+                            {
+                              my: 'စာလုံး ၃၀–၅၀၀၀ လုံး',
+                              en: '30–5000 characters',
+                              ja: '30〜5000文字',
+                            }[language]
+                          }
+                        </FormDescription>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -496,20 +561,27 @@ export function ListingFormPage() {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>
-                            စျေးနှုန်း - သိန်း{purpose === 'RENT' ? ' (တစ်လ)' : ''}
+                            {t('form.priceLakhs')}
+                            {purpose === 'RENT'
+                              ? { my: ' (တစ်လ)', en: ' / month', ja: '（月額）' }[language]
+                              : ''}
                           </FormLabel>
                           <FormControl>
                             <Input
                               type="number"
                               min="0"
                               step="any"
-                              placeholder={purpose === 'SALE' ? 'ဥပမာ - 4500' : 'ဥပမာ - 12'}
+                              placeholder={
+                                purpose === 'SALE'
+                                  ? { my: 'ဥပမာ - 4500', en: 'e.g. 4500', ja: '例: 4500' }[language]
+                                  : { my: 'ဥပမာ - 12', en: 'e.g. 12', ja: '例: 12' }[language]
+                              }
                               value={field.value === null || field.value === undefined ? '' : String(field.value)}
                               onChange={(e) => field.onChange(e.target.value)}
                             />
                           </FormControl>
                           {previewMmk > 0 && (
-                            <FormDescription>= {formatMmk(previewMmk)}</FormDescription>
+                            <FormDescription>= {formatMmk(previewMmk, language)}</FormDescription>
                           )}
                           <FormMessage />
                         </FormItem>
@@ -528,7 +600,7 @@ export function ListingFormPage() {
                             />
                           </FormControl>
                           <FormLabel className="cursor-pointer font-normal">
-                            စျေးညှိနှိုင်းနိုင်သည်
+                            {t('form.negotiable')}
                           </FormLabel>
                         </FormItem>
                       )}
@@ -547,7 +619,7 @@ export function ListingFormPage() {
                         name="bedrooms"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>အိပ်ခန်း</FormLabel>
+                            <FormLabel>{t('form.bedrooms')}</FormLabel>
                             <FormControl>
                               <Input
                                 type="number"
@@ -566,7 +638,7 @@ export function ListingFormPage() {
                         name="bathrooms"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>ရေချိုးခန်း</FormLabel>
+                            <FormLabel>{t('form.bathrooms')}</FormLabel>
                             <FormControl>
                               <Input
                                 type="number"
@@ -588,12 +660,12 @@ export function ListingFormPage() {
                     name="areaSqft"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>အကျယ်အဝန်း (စတုရန်းပေ၊ ထည့်လိုကထည့်ပါ)</FormLabel>
+                        <FormLabel>{t('form.areaSqft')}</FormLabel>
                         <FormControl>
                           <Input
                             type="number"
                             min="1"
-                            placeholder="ဥပမာ - 1200"
+                            placeholder={{ my: 'ဥပမာ - 1200', en: 'e.g. 1200', ja: '例: 1200' }[language]}
                             value={field.value ?? ''}
                             onChange={(e) => field.onChange(e.target.value)}
                           />
@@ -610,12 +682,12 @@ export function ListingFormPage() {
                         name="landWidthFt"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>မြေမျက်နှာစာအကျယ် (ပေ၊ ထည့်လိုကထည့်ပါ)</FormLabel>
+                            <FormLabel>{t('form.landWidth')}</FormLabel>
                             <FormControl>
                               <Input
                                 type="number"
                                 min="1"
-                                placeholder="ဥပမာ - 40"
+                                placeholder={{ my: 'ဥပမာ - 40', en: 'e.g. 40', ja: '例: 40' }[language]}
                                 value={field.value ?? ''}
                                 onChange={(e) => field.onChange(e.target.value)}
                               />
@@ -629,12 +701,12 @@ export function ListingFormPage() {
                         name="landLengthFt"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>မြေအလျား (ပေ၊ ထည့်လိုကထည့်ပါ)</FormLabel>
+                            <FormLabel>{t('form.landLength')}</FormLabel>
                             <FormControl>
                               <Input
                                 type="number"
                                 min="1"
-                                placeholder="ဥပမာ - 60"
+                                placeholder={{ my: 'ဥပမာ - 60', en: 'e.g. 60', ja: '例: 60' }[language]}
                                 value={field.value ?? ''}
                                 onChange={(e) => field.onChange(e.target.value)}
                               />
@@ -653,7 +725,7 @@ export function ListingFormPage() {
                         name="floor"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>အလွှာ (0 = မြေညီထပ်)</FormLabel>
+                            <FormLabel>{t('form.floor')}</FormLabel>
                             <FormControl>
                               <Input
                                 type="number"
@@ -678,7 +750,7 @@ export function ListingFormPage() {
                               />
                             </FormControl>
                             <FormLabel className="cursor-pointer font-normal">
-                              ဓာတ်လှေကား ပါရှိသည်
+                              {t('form.hasLift')}
                             </FormLabel>
                           </FormItem>
                         )}
@@ -692,21 +764,37 @@ export function ListingFormPage() {
                       name="ownershipDoc"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>ပိုင်ဆိုင်မှု စာရွက်စာတမ်း (ထည့်လိုကထည့်ပါ)</FormLabel>
+                          <FormLabel>{t('form.ownershipDoc')}</FormLabel>
                           <Select
                             value={field.value ?? 'none'}
                             onValueChange={(v) => field.onChange(v === 'none' ? null : v)}
                           >
                             <FormControl>
                               <SelectTrigger className="w-full">
-                                <SelectValue placeholder="စာရွက်စာတမ်း အမျိုးအစား ရွေးပါ" />
+                                <SelectValue
+                                  placeholder={
+                                    {
+                                      my: 'စာရွက်စာတမ်း အမျိုးအစား ရွေးပါ',
+                                      en: 'Select document type',
+                                      ja: '権利書類を選択',
+                                    }[language]
+                                  }
+                                />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              <SelectItem value="none">သတ်မှတ်မထားပါ</SelectItem>
+                              <SelectItem value="none">
+                                {
+                                  {
+                                    my: 'သတ်မှတ်မထားပါ',
+                                    en: 'Not specified',
+                                    ja: '指定なし',
+                                  }[language]
+                                }
+                              </SelectItem>
                               {OWNERSHIP_DOCS.map((doc) => (
                                 <SelectItem key={doc} value={doc}>
-                                  {OWNERSHIP_DOC_LABELS[doc]}
+                                  {OWNERSHIP_DOC_I18N[language][doc]}
                                 </SelectItem>
                               ))}
                             </SelectContent>
@@ -724,21 +812,37 @@ export function ListingFormPage() {
                         name="furnishing"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>ပရိဘောဂ အခြေအနေ (ထည့်လိုကထည့်ပါ)</FormLabel>
+                            <FormLabel>{t('form.furnishing')}</FormLabel>
                             <Select
                               value={field.value ?? 'none'}
                               onValueChange={(v) => field.onChange(v === 'none' ? null : v)}
                             >
                               <FormControl>
                                 <SelectTrigger className="w-full">
-                                  <SelectValue placeholder="ပရိဘောဂ အခြေအနေ ရွေးပါ" />
+                                  <SelectValue
+                                    placeholder={
+                                      {
+                                        my: 'ပရိဘောဂ အခြေအနေ ရွေးပါ',
+                                        en: 'Select furnishing',
+                                        ja: '家具を選択',
+                                      }[language]
+                                    }
+                                  />
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent>
-                                <SelectItem value="none">သတ်မှတ်မထားပါ</SelectItem>
+                                <SelectItem value="none">
+                                  {
+                                    {
+                                      my: 'သတ်မှတ်မထားပါ',
+                                      en: 'Not specified',
+                                      ja: '指定なし',
+                                    }[language]
+                                  }
+                                </SelectItem>
                                 {FURNISHINGS.map((f) => (
                                   <SelectItem key={f} value={f}>
-                                    {FURNISHING_LABELS[f]}
+                                    {FURNISHING_I18N[language][f]}
                                   </SelectItem>
                                 ))}
                               </SelectContent>
@@ -753,13 +857,13 @@ export function ListingFormPage() {
                         name="advanceMonths"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>ကြိုတင်ငွေ လအရေအတွက် (၁–၂၄ လ၊ ထည့်လိုကထည့်ပါ)</FormLabel>
+                            <FormLabel>{t('form.advanceMonths')}</FormLabel>
                             <FormControl>
                               <Input
                                 type="number"
                                 min="1"
                                 max="24"
-                                placeholder="ဥပမာ - 6"
+                                placeholder={{ my: 'ဥပမာ - 6', en: 'e.g. 6', ja: '例: 6' }[language]}
                                 value={field.value ?? ''}
                                 onChange={(e) => field.onChange(e.target.value)}
                               />
@@ -782,7 +886,7 @@ export function ListingFormPage() {
                       name="cityId"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>မြို့</FormLabel>
+                          <FormLabel>{t('form.city')}</FormLabel>
                           <Select
                             value={String(field.value || '')}
                             onValueChange={(v) => {
@@ -792,13 +896,13 @@ export function ListingFormPage() {
                           >
                             <FormControl>
                               <SelectTrigger className="w-full">
-                                <SelectValue placeholder="မြို့ ရွေးချယ်ပါ" />
+                                <SelectValue placeholder={t('form.selectCity')} />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
                               {cities.map((c) => (
                                 <SelectItem key={c.id} value={String(c.id)}>
-                                  {getCityLabel(c)}
+                                  {getCityLabel(c, language)}
                                 </SelectItem>
                               ))}
                             </SelectContent>
@@ -813,7 +917,7 @@ export function ListingFormPage() {
                       name="townshipId"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>မြို့နယ်</FormLabel>
+                          <FormLabel>{t('form.township')}</FormLabel>
                           <Select
                             value={String(field.value || '')}
                             onValueChange={field.onChange}
@@ -822,14 +926,22 @@ export function ListingFormPage() {
                             <FormControl>
                               <SelectTrigger className="w-full">
                                 <SelectValue
-                                  placeholder={selectedCity ? 'မြို့နယ် ရွေးချယ်ပါ' : 'မြို့ကို အရင်ရွေးပါ'}
+                                  placeholder={
+                                    selectedCity
+                                      ? t('form.selectTownship')
+                                      : {
+                                          my: 'မြို့ကို အရင်ရွေးပါ',
+                                          en: 'Select a city first',
+                                          ja: '先に都市を選択してください',
+                                        }[language]
+                                  }
                                 />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              {(selectedCity?.townships ?? []).map((t) => (
-                                <SelectItem key={t.id} value={String(t.id)}>
-                                  {getTownshipLabel(t)}
+                              {(selectedCity?.townships ?? []).map((township) => (
+                                <SelectItem key={township.id} value={String(township.id)}>
+                                  {getTownshipLabel(township, language)}
                                 </SelectItem>
                               ))}
                             </SelectContent>
@@ -845,9 +957,9 @@ export function ListingFormPage() {
                     name="address"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>လမ်း / ရပ်ကွက်</FormLabel>
+                        <FormLabel>{t('form.address')}</FormLabel>
                         <FormControl>
-                          <Input placeholder="ဥပမာ - ကမ္ဘာအေးဘုရားလမ်း၊ ၅ ရပ်ကွက်" {...field} />
+                          <Input placeholder={t('form.addressPlaceholder')} {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -861,10 +973,16 @@ export function ListingFormPage() {
                 <div className="space-y-4">
                   <div className="flex flex-col items-center justify-center rounded-xl border border-dashed p-6 text-center">
                     <ImagePlus className="mb-2 size-8 text-muted-foreground" />
-                    <p className="text-sm font-medium">ဓာတ်ပုံ {MAX_IMAGES} ပုံအထိ တင်နိုင်ပါသည်</p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      JPG, PNG, သို့မဟုတ် WebP · တစ်ပုံလျှင် အများဆုံး 5 MB · ပထမပုံသည် Cover ပုံ ဖြစ်ပါမည်
+                    <p className="text-sm font-medium">
+                      {
+                        {
+                          my: `ဓာတ်ပုံ ${MAX_IMAGES} ပုံအထိ တင်နိုင်ပါသည်`,
+                          en: `Upload up to ${MAX_IMAGES} photos`,
+                          ja: `最大${MAX_IMAGES}枚の写真をアップロードできます`,
+                        }[language]
+                      }
                     </p>
+                    <p className="mt-1 text-xs text-muted-foreground">{t('form.photosDesc')}</p>
                     <label className="mt-4 cursor-pointer">
                       <Input
                         type="file"
@@ -874,12 +992,18 @@ export function ListingFormPage() {
                         onChange={(e) => handleFileSelect(e.target.files)}
                       />
                       <span className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">
-                        ဓာတ်ပုံ ရွေးချယ်မည်
+                        {t('form.addPhotos')}
                       </span>
                     </label>
                     {uploadProgress !== null && (
                       <p className="mt-3 text-xs font-medium text-primary">
-                        တင်နေသည်... {uploadProgress}%
+                        {
+                          {
+                            my: `တင်နေသည်... ${uploadProgress}%`,
+                            en: `Uploading... ${uploadProgress}%`,
+                            ja: `アップロード中... ${uploadProgress}%`,
+                          }[language]
+                        }
                       </p>
                     )}
                   </div>
@@ -897,7 +1021,7 @@ export function ListingFormPage() {
                             />
                             {idx === 0 && (
                               <span className="absolute top-1.5 left-1.5 rounded bg-primary px-1.5 py-0.5 text-[10px] font-medium text-primary-foreground">
-                                Cover
+                                {t('form.coverBadge')}
                               </span>
                             )}
                             <div className="flex items-center justify-between bg-background/90 p-1.5">
@@ -952,7 +1076,7 @@ export function ListingFormPage() {
                             />
                             {idx === 0 && (
                               <span className="absolute top-1.5 left-1.5 rounded bg-primary px-1.5 py-0.5 text-[10px] font-medium text-primary-foreground">
-                                Cover
+                                {t('form.coverBadge')}
                               </span>
                             )}
                             <div className="flex items-center justify-between bg-background/90 p-1.5">
@@ -1006,20 +1130,28 @@ export function ListingFormPage() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-semibold text-base">{allValues.title}</span>
                       <span className="font-bold text-primary">
-                        {previewMmk > 0 ? formatLakhs(previewMmk, purpose) : '—'}
+                        {previewMmk > 0 ? formatLakhs(previewMmk, purpose, language) : '—'}
                       </span>
                     </div>
                     <p className="text-muted-foreground">
-                      {PURPOSE_LABELS[purpose]} · {PROPERTY_TYPE_LABELS[propertyType]}
-                      {allValues.priceNegotiable ? ' · စျေးညှိနှိုင်းနိုင်သည်' : ''}
+                      {PURPOSE_I18N[language][purpose]} · {PROPERTY_TYPE_I18N[language][propertyType]}
+                      {allValues.priceNegotiable ? ` · ${t('common.negotiable')}` : ''}
                     </p>
                     <p className="text-muted-foreground">
-                      {selectedTownship ? getTownshipLabel(selectedTownship) : '—'}၊{' '}
-                      {selectedCity ? getCityLabel(selectedCity) : '—'} — {allValues.address}
+                      {selectedTownship ? getTownshipLabel(selectedTownship, language) : '—'}
+                      {language === 'my' ? '၊ ' : ', '}
+                      {selectedCity ? getCityLabel(selectedCity, language) : '—'} —{' '}
+                      {allValues.address}
                     </p>
                     <p className="whitespace-pre-line pt-2 text-foreground">{allValues.description}</p>
                     <p className="pt-2 text-xs text-muted-foreground">
-                      ပူးတွဲထားသော ဓာတ်ပုံ: {isEdit ? existingImages.length : pendingPhotos.length} ပုံ
+                      {
+                        {
+                          my: `ပူးတွဲထားသော ဓာတ်ပုံ: ${isEdit ? existingImages.length : pendingPhotos.length} ပုံ`,
+                          en: `Attached photos: ${isEdit ? existingImages.length : pendingPhotos.length}`,
+                          ja: `添付写真: ${isEdit ? existingImages.length : pendingPhotos.length}枚`,
+                        }[language]
+                      }
                     </p>
                   </div>
                 </div>
@@ -1033,23 +1165,27 @@ export function ListingFormPage() {
                   onClick={() => (step === 0 ? navigate('/dashboard') : setStep((s) => s - 1))}
                 >
                   <ArrowLeft className="size-4" />
-                  {step === 0 ? 'မလုပ်တော့ပါ' : 'နောက်သို့'}
+                  {step === 0 ? t('common.cancel') : t('common.back')}
                 </Button>
 
-                {step < STEPS.length - 1 ? (
+                {step < steps.length - 1 ? (
                   <Button type="button" onClick={handleNext}>
-                    ရှေ့သို့
+                    {t('common.next')}
                     <ArrowRight className="size-4" />
                   </Button>
                 ) : (
                   <Button type="submit" disabled={isSubmitting}>
                     {isSubmitting
                       ? uploadProgress !== null
-                        ? `ဓာတ်ပုံများ တင်နေသည် (${uploadProgress}%)...`
-                        : 'တင်သွင်းနေသည်...'
+                        ? {
+                            my: `ဓာတ်ပုံများ တင်နေသည် (${uploadProgress}%)...`,
+                            en: `Uploading photos (${uploadProgress}%)...`,
+                            ja: `写真をアップロード中 (${uploadProgress}%)...`,
+                          }[language]
+                        : t('form.submitting')
                       : isEdit
-                        ? 'ပြောင်းလဲမှုများ သိမ်းမည်'
-                        : 'ကြော်ငြာ တင်မည်'}
+                        ? t('form.submitEdit')
+                        : t('form.submitCreate')}
                   </Button>
                 )}
               </div>

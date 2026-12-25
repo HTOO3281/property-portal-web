@@ -25,11 +25,12 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
+import { useLanguage } from '@/context/language'
 import { assetUrl, getErrorMessage } from '@/lib/api-client'
 import {
-  PROPERTY_TYPE_LABELS,
-  PURPOSE_LABELS,
-  REPORT_REASON_LABELS,
+  PROPERTY_TYPE_I18N,
+  PURPOSE_I18N,
+  REPORT_REASON_I18N,
   getCityLabel,
   getTownshipLabel,
 } from '@/lib/constants'
@@ -37,6 +38,7 @@ import { formatDate, formatLakhs } from '@/lib/format'
 import type { ListingCard } from '@/types/api'
 
 export function AdminPage() {
+  const { language, t } = useLanguage()
   const queryClient = useQueryClient()
   const statsQuery = useAdminStats()
   const pendingListingsQuery = useAdminListings('PENDING')
@@ -53,7 +55,13 @@ export function AdminPage() {
   const approveListing = useMutation({
     mutationFn: (id: string) => adminApi.approveListing(id),
     onSuccess: () => {
-      toast.success('ကြော်ငြာကို အတည်ပြုပြီး လွှင့်တင်လိုက်ပါပြီ။')
+      toast.success(
+        {
+          my: 'ကြော်ငြာကို အတည်ပြုပြီး လွှင့်တင်လိုက်ပါပြီ။',
+          en: 'Listing approved and published.',
+          ja: '物件を承認し公開しました。',
+        }[language],
+      )
       invalidateAll()
     },
     onError: (err) => toast.error(getErrorMessage(err)),
@@ -63,7 +71,13 @@ export function AdminPage() {
     mutationFn: ({ id, reason }: { id: string; reason: string }) =>
       adminApi.rejectListing(id, reason),
     onSuccess: () => {
-      toast.success('ကြော်ငြာကို ငြင်းပယ်လိုက်ပါပြီ။')
+      toast.success(
+        {
+          my: 'ကြော်ငြာကို ငြင်းပယ်လိုက်ပါပြီ။',
+          en: 'Listing rejected.',
+          ja: '物件を却下しました。',
+        }[language],
+      )
       setRejectTarget(null)
       setRejectReason('')
       invalidateAll()
@@ -74,7 +88,13 @@ export function AdminPage() {
   const approveAgent = useMutation({
     mutationFn: (userId: string) => adminApi.approveAgent(userId),
     onSuccess: () => {
-      toast.success('အကျိုးဆောင် အတည်ပြုချက်ကို ခွင့်ပြုလိုက်ပါပြီ။')
+      toast.success(
+        {
+          my: 'အကျိုးဆောင် အတည်ပြုချက်ကို ခွင့်ပြုလိုက်ပါပြီ။',
+          en: 'Agent verification approved.',
+          ja: 'エージェント認証を承認しました。',
+        }[language],
+      )
       invalidateAll()
     },
     onError: (err) => toast.error(getErrorMessage(err)),
@@ -83,7 +103,13 @@ export function AdminPage() {
   const rejectAgent = useMutation({
     mutationFn: (userId: string) => adminApi.rejectAgent(userId),
     onSuccess: () => {
-      toast.success('အကျိုးဆောင် အတည်ပြုချက်ကို ငြင်းပယ်လိုက်ပါပြီ။')
+      toast.success(
+        {
+          my: 'အကျိုးဆောင် အတည်ပြုချက်ကို ငြင်းပယ်လိုက်ပါပြီ။',
+          en: 'Agent verification rejected.',
+          ja: 'エージェント認証を却下しました。',
+        }[language],
+      )
       invalidateAll()
     },
     onError: (err) => toast.error(getErrorMessage(err)),
@@ -92,7 +118,13 @@ export function AdminPage() {
   const resolveReport = useMutation({
     mutationFn: (id: string) => adminApi.resolveReport(id),
     onSuccess: () => {
-      toast.success('တိုင်ကြားချက်ကို ဖြေရှင်းပြီးအဖြစ် မှတ်သားပြီးပါပြီ။')
+      toast.success(
+        {
+          my: 'တိုင်ကြားချက်ကို ဖြေရှင်းပြီးအဖြစ် မှတ်သားပြီးပါပြီ။',
+          en: 'Report marked as resolved.',
+          ja: '通報を解決済みにしました。',
+        }[language],
+      )
       invalidateAll()
     },
     onError: (err) => toast.error(getErrorMessage(err)),
@@ -106,10 +138,8 @@ export function AdminPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">အက်ဒမင် စီမံခန့်ခွဲမှု</h1>
-        <p className="text-sm text-muted-foreground">
-          စိစစ်ဆဲ ကြော်ငြာများ၊ အကျိုးဆောင် အတည်ပြုချက် တောင်းခံလွှာများနှင့် တိုင်ကြားချက်များကို စီမံခန့်ခွဲပါ။
-        </p>
+        <h1 className="text-2xl font-bold tracking-tight">{t('admin.title')}</h1>
+        <p className="text-sm text-muted-foreground">{t('admin.subtitle')}</p>
       </div>
 
       {/* Stats Cards */}
@@ -117,7 +147,7 @@ export function AdminPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-              <Users className="size-4" /> စုစုပေါင်း အသုံးပြုသူ
+              <Users className="size-4" /> {t('admin.totalUsers')}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -132,7 +162,7 @@ export function AdminPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-xs font-medium text-muted-foreground">
-              စိစစ်ရန် ကျန်ရှိသော ကြော်ငြာ
+              {t('admin.pendingModeration')}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -147,7 +177,7 @@ export function AdminPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-xs font-medium text-muted-foreground">
-              တင်ထားဆဲ ကြော်ငြာ
+              {t('admin.activeListings')}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -162,7 +192,7 @@ export function AdminPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-              <Flag className="size-4" /> ဖြေရှင်းရန် ကျန်ရှိသော တိုင်ကြားချက်
+              <Flag className="size-4" /> {t('admin.pendingReports')}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -179,13 +209,13 @@ export function AdminPage() {
       <Tabs defaultValue="moderation" className="space-y-4">
         <TabsList>
           <TabsTrigger value="moderation">
-            ကြော်ငြာစိစစ်ရန် ({pendingListings.length})
+            {t('admin.tabModeration')} ({pendingListings.length})
           </TabsTrigger>
           <TabsTrigger value="agents">
-            အကျိုးဆောင် တောင်းခံလွှာ ({agentRequests.length})
+            {t('admin.tabAgents')} ({agentRequests.length})
           </TabsTrigger>
           <TabsTrigger value="reports">
-            တိုင်ကြားချက်များ ({reports.length})
+            {t('admin.tabReports')} ({reports.length})
           </TabsTrigger>
         </TabsList>
 
@@ -210,7 +240,7 @@ export function AdminPage() {
                       <div className="flex items-center gap-2">
                         <StatusBadge status={item.status ?? 'PENDING'} />
                         <span className="text-xs text-muted-foreground">
-                          {PURPOSE_LABELS[item.purpose]} · {PROPERTY_TYPE_LABELS[item.propertyType]}
+                          {PURPOSE_I18N[language][item.purpose]} · {PROPERTY_TYPE_I18N[language][item.propertyType]}
                         </span>
                       </div>
                       <Link
@@ -220,10 +250,14 @@ export function AdminPage() {
                         {item.title}
                       </Link>
                       <p className="text-sm font-bold text-primary">
-                        {formatLakhs(item.priceMmk, item.purpose)}
+                        {formatLakhs(item.priceMmk, item.purpose, language)}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {getTownshipLabel(item.township)}၊ {getCityLabel(item.township.city)} · တင်သူ - {item.owner.name}
+                        {getTownshipLabel(item.township, language)}
+                        {language === 'my' ? '၊ ' : ', '}
+                        {getCityLabel(item.township.city, language)} ·{' '}
+                        {{ my: 'တင်သူ - ', en: 'By ', ja: '投稿者: ' }[language]}
+                        {item.owner.name}
                       </p>
                     </div>
                     <div className="flex gap-2">
@@ -233,7 +267,7 @@ export function AdminPage() {
                         onClick={() => approveListing.mutate(item.id)}
                       >
                         <Check className="size-4" />
-                        အတည်ပြုမည်
+                        {t('admin.approve')}
                       </Button>
                       <Button
                         size="sm"
@@ -241,7 +275,7 @@ export function AdminPage() {
                         onClick={() => setRejectTarget(item)}
                       >
                         <X className="size-4" />
-                        ငြင်းပယ်မည်
+                        {t('admin.reject')}
                       </Button>
                     </div>
                   </CardContent>
@@ -250,8 +284,14 @@ export function AdminPage() {
             })
           ) : (
             <EmptyState
-              title="စိစစ်ရန် ကြော်ငြာ မရှိပါ"
-              description="စိစစ်ရန် စောင့်ဆိုင်းနေသော ကြော်ငြာ မရှိတော့ပါ။"
+              title={t('admin.noPendingListings')}
+              description={
+                {
+                  my: 'စိစစ်ရန် စောင့်ဆိုင်းနေသော ကြော်ငြာ မရှိတော့ပါ။',
+                  en: 'There are no listings waiting for moderation.',
+                  ja: '審査待ちの物件はありません。',
+                }[language]
+              }
             />
           )}
         </TabsContent>
@@ -270,10 +310,13 @@ export function AdminPage() {
                       <span className="font-semibold">{req.name}</span>
                     </div>
                     <p className="text-sm">
-                      လုပ်ငန်းအမည်: <span className="font-medium">{req.agencyName ?? '—'}</span>
+                      {{ my: 'လုပ်ငန်းအမည်: ', en: 'Agency: ', ja: '会社名: ' }[language]}
+                      <span className="font-medium">{req.agencyName ?? '—'}</span>
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {req.email} · {req.phone} · တောင်းခံသည့်ရက် {formatDate(req.createdAt)}
+                      {req.email} · {req.phone} ·{' '}
+                      {{ my: 'တောင်းခံသည့်ရက် ', en: 'Requested ', ja: '申請日: ' }[language]}
+                      {formatDate(req.createdAt)}
                     </p>
                   </div>
                   <div className="flex gap-2">
@@ -283,7 +326,7 @@ export function AdminPage() {
                       onClick={() => approveAgent.mutate(req.id)}
                     >
                       <Check className="size-4" />
-                      အတည်ပြုမည်
+                      {t('admin.approve')}
                     </Button>
                     <Button
                       size="sm"
@@ -292,7 +335,7 @@ export function AdminPage() {
                       onClick={() => rejectAgent.mutate(req.id)}
                     >
                       <X className="size-4" />
-                      ငြင်းပယ်မည်
+                      {t('admin.reject')}
                     </Button>
                   </div>
                 </CardContent>
@@ -300,8 +343,14 @@ export function AdminPage() {
             ))
           ) : (
             <EmptyState
-              title="အကျိုးဆောင် တောင်းခံလွှာ မရှိပါ"
-              description="အကျိုးဆောင် အတည်ပြုချက် တောင်းခံလွှာအားလုံးကို စိစစ်ပြီးပါပြီ။"
+              title={t('admin.noAgentRequests')}
+              description={
+                {
+                  my: 'အကျိုးဆောင် အတည်ပြုချက် တောင်းခံလွှာအားလုံးကို စိစစ်ပြီးပါပြီ။',
+                  en: 'All agent verification requests have been reviewed.',
+                  ja: 'すべてのエージェント認証申請は確認済みです。',
+                }[language]
+              }
             />
           )}
         </TabsContent>
@@ -317,20 +366,24 @@ export function AdminPage() {
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <Flag className="size-4 text-destructive" />
-                      <span className="font-semibold">{REPORT_REASON_LABELS[rep.reason]}</span>
+                      <span className="font-semibold">{REPORT_REASON_I18N[language][rep.reason]}</span>
                     </div>
                     {rep.listing && (
                       <Link
                         to={`/listings/${rep.listing.id}`}
                         className="block text-sm text-primary hover:underline"
                       >
-                        ကြော်ငြာ: {rep.listing.title}
+                        {{ my: 'ကြော်ငြာ: ', en: 'Listing: ', ja: '物件: ' }[language]}
+                        {rep.listing.title}
                       </Link>
                     )}
                     {rep.note && <p className="text-sm text-muted-foreground">{rep.note}</p>}
                     <p className="text-xs text-muted-foreground">
-                      တိုင်ကြားသည့်ရက် {formatDate(rep.createdAt)}
-                      {rep.reporter ? ` · ${rep.reporter.name}` : ' (ဧည့်သည်)'}
+                      {{ my: 'တိုင်ကြားသည့်ရက် ', en: 'Reported ', ja: '通報日: ' }[language]}
+                      {formatDate(rep.createdAt)}
+                      {rep.reporter
+                        ? ` · ${rep.reporter.name}`
+                        : { my: ' (ဧည့်သည်)', en: ' (Guest)', ja: '（ゲスト）' }[language]}
                     </p>
                   </div>
                   <Button
@@ -340,15 +393,21 @@ export function AdminPage() {
                     onClick={() => resolveReport.mutate(rep.id)}
                   >
                     <Check className="size-4" />
-                    ဖြေရှင်းပြီး
+                    {t('admin.resolve')}
                   </Button>
                 </CardContent>
               </Card>
             ))
           ) : (
             <EmptyState
-              title="မဖြေရှင်းရသေးသော တိုင်ကြားချက် မရှိပါ"
-              description="တိုင်ကြားချက်အားလုံးကို ဖြေရှင်းပြီးပါပြီ။"
+              title={t('admin.noReports')}
+              description={
+                {
+                  my: 'တိုင်ကြားချက်အားလုံးကို ဖြေရှင်းပြီးပါပြီ။',
+                  en: 'All reports have been resolved.',
+                  ja: 'すべての通報は解決済みです。',
+                }[language]
+              }
             />
           )}
         </TabsContent>
@@ -366,21 +425,26 @@ export function AdminPage() {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>ကြော်ငြာ ငြင်းပယ်ရန်</DialogTitle>
+            <DialogTitle>{t('admin.rejectTitle')}</DialogTitle>
             <DialogDescription>
-              &ldquo;{rejectTarget?.title}&rdquo; ကို ငြင်းပယ်ရသည့် အကြောင်းရင်းကို ရေးသားပါ။
-              ကြော်ငြာပိုင်ရှင်က ဤမှတ်ချက်ကို မြင်တွေ့ရမည်ဖြစ်ပါသည်။
+              {
+                {
+                  my: `“${rejectTarget?.title ?? ''}” ကို ငြင်းပယ်ရသည့် အကြောင်းရင်းကို ရေးသားပါ။ ကြော်ငြာပိုင်ရှင်က ဤမှတ်ချက်ကို မြင်တွေ့ရမည်ဖြစ်ပါသည်။`,
+                  en: `Provide a reason for rejecting “${rejectTarget?.title ?? ''}”. The lister will see this note.`,
+                  ja: `「${rejectTarget?.title ?? ''}」を却下する理由を入力してください。掲載者にこのメモが表示されます。`,
+                }[language]
+              }
             </DialogDescription>
           </DialogHeader>
           <Textarea
             rows={3}
-            placeholder="ဥပမာ - ဓာတ်ပုံများ မကြည်လင်ပါ၊ လိပ်စာ မပြည့်စုံပါ..."
+            placeholder={t('admin.rejectPlaceholder')}
             value={rejectReason}
             onChange={(e) => setRejectReason(e.target.value)}
           />
           <DialogFooter>
             <Button variant="outline" onClick={() => setRejectTarget(null)}>
-              မလုပ်တော့ပါ
+              {t('common.cancel')}
             </Button>
             <Button
               variant="destructive"
@@ -390,7 +454,9 @@ export function AdminPage() {
                 rejectListing.mutate({ id: rejectTarget.id, reason: rejectReason.trim() })
               }
             >
-              {rejectListing.isPending ? 'ငြင်းပယ်နေသည်...' : 'ငြင်းပယ်မည်'}
+              {rejectListing.isPending
+                ? { my: 'ငြင်းပယ်နေသည်...', en: 'Rejecting...', ja: '却下中...' }[language]
+                : t('admin.reject')}
             </Button>
           </DialogFooter>
         </DialogContent>

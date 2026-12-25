@@ -1,6 +1,7 @@
 import { BadgeCheck } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { STATUS_LABELS } from '@/lib/constants'
+import { useLanguage } from '@/context/language'
+import { STATUS_I18N } from '@/lib/constants'
 import { cn } from '@/lib/utils'
 import type { ListingStatus } from '@/types/api'
 
@@ -25,17 +26,19 @@ export function StatusBadge({
   status: ListingStatus
   className?: string
 }) {
+  const { language } = useLanguage()
   return (
     <Badge
       variant="outline"
       className={cn('font-medium', STATUS_STYLES[status], className)}
     >
-      {STATUS_LABELS[status]}
+      {STATUS_I18N[language][status]}
     </Badge>
   )
 }
 
 export function VerifiedBadge({ className }: { className?: string }) {
+  const { t } = useLanguage()
   return (
     <Badge
       variant="secondary"
@@ -45,7 +48,7 @@ export function VerifiedBadge({ className }: { className?: string }) {
       )}
     >
       <BadgeCheck className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-      <span>အသိအမှတ်ပြု အကျိုးဆောင်</span>
+      <span>{t('common.verifiedAgent')}</span>
     </Badge>
   )
 }

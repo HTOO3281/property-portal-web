@@ -56,15 +56,16 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { assetUrl, getErrorMessage } from '@/lib/api-client'
 import {
-  FURNISHING_LABELS,
-  OWNERSHIP_DOC_LABELS,
-  PROPERTY_TYPE_LABELS,
-  PURPOSE_LABELS,
+  FURNISHING_I18N,
+  OWNERSHIP_DOC_I18N,
+  PROPERTY_TYPE_I18N,
+  PURPOSE_I18N,
   REPORT_REASONS,
-  REPORT_REASON_LABELS,
+  REPORT_REASON_I18N,
   getCityLabel,
   getTownshipLabel,
 } from '@/lib/constants'
+import { useLanguage } from '@/context/language'
 import {
   formatDate,
   formatLakhs,
@@ -72,13 +73,13 @@ import {
   maskPhone,
   messengerLink,
   telLink,
-  timeAgo,
   viberLink,
 } from '@/lib/format'
 import { reportSchema, type ReportFormValues } from '@/lib/schemas'
 import type { ReportReason } from '@/types/api'
 
 export function ListingDetailPage() {
+  const { language, t } = useLanguage()
   const { id } = useParams<{ id: string }>()
   const { data: listing, isLoading, isError } = useListing(id)
 
@@ -98,7 +99,7 @@ export function ListingDetailPage() {
         reason: values.reason,
         note: values.note?.trim() || undefined,
       })
-      toast.success('တိုင်ကြားချက် ပေးပို့ပြီးပါပြီ။ ကူညီပေးသည့်အတွက် ကျေးဇူးတင်ပါသည်။')
+      toast.success(t('detail.reportSuccess'))
       setReportOpen(false)
       reportForm.reset()
     } catch (err) {
@@ -122,11 +123,11 @@ export function ListingDetailPage() {
     return (
       <div className="mx-auto max-w-3xl px-4 py-12">
         <EmptyState
-          title="ကြော်ငြာကို ရှာမတွေ့ပါ"
-          description="ဤကြော်ငြာကို ဖျက်လိုက်ပြီ သို့မဟုတ် အများပြည်သူကြည့်ရှုခွင့် မရှိသေးပါ။"
+          title={t('detail.notFoundTitle')}
+          description={t('detail.notFoundDesc')}
           action={
             <Button asChild>
-              <Link to="/buy">အိမ်ခြံမြေများ ကြည့်ရန်</Link>
+              <Link to="/buy">{t('detail.backToListings')}</Link>
             </Button>
           }
         />
@@ -140,31 +141,46 @@ export function ListingDetailPage() {
   const messengerHref = messengerLink(listing.owner.messengerUsername)
 
   const facts: Array<{ label: string; value: string }> = [
-    { label: 'အမျိုးအစား', value: PURPOSE_LABELS[listing.purpose] },
-    { label: 'အိမ်ခြံမြေ ပုံစံ', value: PROPERTY_TYPE_LABELS[listing.propertyType] },
+    { label: t('detail.purpose'), value: PURPOSE_I18N[language][listing.purpose] },
+    { label: t('detail.propertyType'), value: PROPERTY_TYPE_I18N[language][listing.propertyType] },
   ]
-  if (listing.bedrooms !== null) facts.push({ label: 'အိပ်ခန်း', value: String(listing.bedrooms) })
-  if (listing.bathrooms !== null) facts.push({ label: 'ရေချိုးခန်း', value: String(listing.bathrooms) })
+  if (listing.bedrooms !== null) facts.push({ label: t('detail.bedrooms'), value: String(listing.bedrooms) })
+  if (listing.bathrooms !== null) facts.push({ label: t('detail.bathrooms'), value: String(listing.bathrooms) })
   if (listing.areaSqft !== null) {
-    facts.push({ label: 'အကျယ်အဝန်း', value: `${listing.areaSqft.toLocaleString()} စတုရန်းပေ` })
+    facts.push({
+      label: t('detail.area'),
+      value: t('common.sqft', { area: listing.areaSqft.toLocaleString() }),
+    })
   }
   if (listing.landWidthFt !== null && listing.landLengthFt !== null) {
-    facts.push({ label: 'မြေကွက်အရွယ်အစား', value: `${listing.landWidthFt} × ${listing.landLengthFt} ပေ` })
+    facts.push({
+      label: t('detail.landSize'),
+      value: `${listing.landWidthFt} × ${listing.landLengthFt} ${{ my: 'ပေ', en: 'ft', ja: 'ft' }[language]}`,
+    })
   }
   if (listing.floor !== null) {
-    facts.push({ label: 'အလွှာ', value: listing.floor === 0 ? 'မြေညီထပ်' : `${listing.floor} လွှာ` })
+    facts.push({
+      label: t('detail.floor'),
+      value: listing.floor === 0 ? t('detail.groundFloor') : t('detail.floorNum', { floor: listing.floor }),
+    })
   }
   if (listing.hasLift !== null) {
-    facts.push({ label: 'ဓာတ်လှေကား', value: listing.hasLift ? 'ပါရှိသည်' : 'မပါရှိပါ' })
+    facts.push({
+      label: t('detail.lift'),
+      value: listing.hasLift ? t('common.yes') : t('common.no'),
+    })
   }
   if (listing.ownershipDoc) {
-    facts.push({ label: 'ပိုင်ဆိုင်မှု', value: OWNERSHIP_DOC_LABELS[listing.ownershipDoc] })
+    facts.push({ label: t('detail.ownershipDoc'), value: OWNERSHIP_DOC_I18N[language][listing.ownershipDoc] })
   }
   if (listing.furnishing) {
-    facts.push({ label: 'ပရိဘောဂ', value: FURNISHING_LABELS[listing.furnishing] })
+    facts.push({ label: t('detail.furnishing'), value: FURNISHING_I18N[language][listing.furnishing] })
   }
   if (listing.advanceMonths !== null) {
-    facts.push({ label: 'ကြိုတင်ငွေ', value: `${listing.advanceMonths} လ` })
+    facts.push({
+      label: t('detail.advancePayment'),
+      value: t('detail.months', { count: listing.advanceMonths }),
+    })
   }
 
   return (
@@ -172,7 +188,21 @@ export function ListingDetailPage() {
       {listing.status !== 'ACTIVE' && (
         <div className="flex items-center justify-between rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
           <span>
-            ဤကြော်ငြာသည် လက်ရှိတွင် <strong>{listing.status}</strong> အခြေအနေဖြစ်ပြီး အများပြည်သူ မြင်တွေ့နိုင်မည် မဟုတ်ပါ။
+            {language === 'my' && (
+              <>
+                ဤကြော်ငြာသည် လက်ရှိတွင် <strong>{listing.status}</strong> အခြေအနေဖြစ်ပြီး အများပြည်သူ မြင်တွေ့နိုင်မည် မဟုတ်ပါ။
+              </>
+            )}
+            {language === 'en' && (
+              <>
+                This listing is currently <strong>{listing.status}</strong> and is not visible to the public.
+              </>
+            )}
+            {language === 'ja' && (
+              <>
+                この物件は現在 <strong>{listing.status}</strong> 状態のため、一般には公開されていません。
+              </>
+            )}
           </span>
           <StatusBadge status={listing.status} />
         </div>
@@ -209,7 +239,15 @@ export function ListingDetailPage() {
         ) : (
           <div className="flex aspect-[16/9] max-h-[360px] w-full flex-col items-center justify-center text-muted-foreground">
             <Building2 className="size-12 opacity-40" />
-            <span className="mt-2 text-sm">ဓာတ်ပုံ တင်ထားခြင်း မရှိပါ</span>
+            <span className="mt-2 text-sm">
+              {
+                {
+                  my: 'ဓာတ်ပုံ တင်ထားခြင်း မရှိပါ',
+                  en: 'No photos uploaded',
+                  ja: '写真はアップロードされていません',
+                }[language]
+              }
+            </span>
           </div>
         )}
       </div>
@@ -240,35 +278,35 @@ export function ListingDetailPage() {
         <div className="space-y-6 lg:col-span-8">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge>{PURPOSE_LABELS[listing.purpose]}</Badge>
-              <Badge variant="secondary">{PROPERTY_TYPE_LABELS[listing.propertyType]}</Badge>
-              {listing.priceNegotiable && <Badge variant="outline">စျေးညှိနှိုင်းနိုင်သည်</Badge>}
+              <Badge>{PURPOSE_I18N[language][listing.purpose]}</Badge>
+              <Badge variant="secondary">{PROPERTY_TYPE_I18N[language][listing.propertyType]}</Badge>
+              {listing.priceNegotiable && <Badge variant="outline">{t('common.negotiable')}</Badge>}
             </div>
 
             <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{listing.title}</h1>
 
             <div className="flex flex-wrap items-baseline gap-3">
               <span className="text-2xl font-bold text-primary sm:text-3xl">
-                {formatLakhs(listing.priceMmk, listing.purpose)}
+                {formatLakhs(listing.priceMmk, listing.purpose, language)}
               </span>
               <span className="text-sm text-muted-foreground">
-                ({formatMmk(listing.priceMmk)})
+                ({formatMmk(listing.priceMmk, language)})
               </span>
             </div>
 
             <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
               <span className="flex items-center gap-1">
                 <MapPin className="size-4 text-primary" />
-                {getTownshipLabel(listing.township)}၊ {getCityLabel(listing.township.city)}
+                {getTownshipLabel(listing.township, language)}
+                {language === 'my' ? '၊ ' : ', '}
+                {getCityLabel(listing.township.city, language)}
               </span>
               <span className="flex items-center gap-1">
                 <Eye className="size-4" />
-                ကြည့်ရှုမှု {listing.viewCount.toLocaleString()}
+                {t('detail.views', { count: listing.viewCount.toLocaleString() })}
               </span>
               {listing.publishedAt && (
-                <span>
-                  တင်သည့်ရက် {timeAgo(listing.publishedAt)} ({formatDate(listing.publishedAt)})
-                </span>
+                <span>{t('detail.postedOn', { date: formatDate(listing.publishedAt) })}</span>
               )}
             </div>
           </div>
@@ -276,7 +314,7 @@ export function ListingDetailPage() {
           {/* Key Facts */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">အဓိက အချက်အလက်များ</CardTitle>
+              <CardTitle className="text-base">{t('detail.keyFacts')}</CardTitle>
             </CardHeader>
             <CardContent>
               <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
@@ -293,14 +331,14 @@ export function ListingDetailPage() {
           {/* Description */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">အသေးစိတ် ဖော်ပြချက်</CardTitle>
+              <CardTitle className="text-base">{t('detail.description')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="whitespace-pre-line text-sm leading-relaxed text-foreground">
                 {listing.description}
               </p>
               <div className="border-t pt-3 text-sm">
-                <span className="font-medium">လမ်း / ရပ်ကွက်: </span>
+                <span className="font-medium">{t('detail.location')}: </span>
                 <span className="text-muted-foreground">{listing.address}</span>
               </div>
             </CardContent>
@@ -311,7 +349,7 @@ export function ListingDetailPage() {
         <aside className="space-y-4 lg:col-span-4">
           <Card className="sticky top-24">
             <CardHeader>
-              <CardTitle className="text-base">ကြော်ငြာတင်သူထံ ဆက်သွယ်ရန်</CardTitle>
+              <CardTitle className="text-base">{t('detail.contactTitle')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-1">
@@ -341,7 +379,9 @@ export function ListingDetailPage() {
                     className="h-7 px-2 text-xs"
                     onClick={() => setShowPhone((v) => !v)}
                   >
-                    {showPhone ? 'ဖုံးထားမည်' : 'နံပါတ်ကြည့်မည်'}
+                    {showPhone
+                      ? { my: 'ဖုံးထားမည်', en: 'Hide', ja: '隠す' }[language]
+                      : t('detail.showNumber')}
                   </Button>
                 </div>
               )}
@@ -351,7 +391,7 @@ export function ListingDetailPage() {
                   <Button asChild className="w-full">
                     <a href={callHref}>
                       <Phone className="size-4" />
-                      ဖုန်းခေါ်ဆိုမည်
+                      {t('detail.callNow')}
                     </a>
                   </Button>
                 )}
@@ -359,7 +399,7 @@ export function ListingDetailPage() {
                   <Button asChild variant="outline" className="w-full">
                     <a href={viberHref}>
                       <MessageCircle className="size-4" />
-                      Viber ဖြင့် စကားပြောမည်
+                      {t('detail.chatViber')}
                     </a>
                   </Button>
                 )}
@@ -367,7 +407,7 @@ export function ListingDetailPage() {
                   <Button asChild variant="outline" className="w-full">
                     <a href={messengerHref} target="_blank" rel="noopener noreferrer">
                       <Send className="size-4" />
-                      Messenger ဖြင့် စာပို့မည်
+                      {t('detail.messageMessenger')}
                     </a>
                   </Button>
                 )}
@@ -378,15 +418,13 @@ export function ListingDetailPage() {
                   <DialogTrigger asChild>
                     <Button variant="ghost" size="sm" className="w-full text-muted-foreground">
                       <Flag className="size-4" />
-                      ဤကြော်ငြာကို တိုင်ကြားမည်
+                      {t('detail.reportListing')}
                     </Button>
                   </DialogTrigger>
                   <DialogContent>
                     <DialogHeader>
-                      <DialogTitle>ကြော်ငြာ တိုင်ကြားရန်</DialogTitle>
-                      <DialogDescription>
-                        ဤကြော်ငြာတွင် ပြဿနာတစ်စုံတစ်ရာ ရှိပါက စိစစ်ရေးအဖွဲ့ထံ အကြောင်းကြားနိုင်ပါသည်။
-                      </DialogDescription>
+                      <DialogTitle>{t('detail.reportTitle')}</DialogTitle>
+                      <DialogDescription>{t('detail.reportDesc')}</DialogDescription>
                     </DialogHeader>
                     <Form {...reportForm}>
                       <form onSubmit={reportForm.handleSubmit(onReportSubmit)} className="space-y-4">
@@ -395,17 +433,17 @@ export function ListingDetailPage() {
                           name="reason"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>အကြောင်းအရင်း</FormLabel>
+                              <FormLabel>{t('detail.reportReason')}</FormLabel>
                               <Select value={field.value} onValueChange={field.onChange}>
                                 <FormControl>
                                   <SelectTrigger className="w-full">
-                                    <SelectValue placeholder="အကြောင်းအရင်း ရွေးချယ်ပါ" />
+                                    <SelectValue placeholder={t('detail.reportReason')} />
                                   </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
                                   {REPORT_REASONS.map((r: ReportReason) => (
                                     <SelectItem key={r} value={r}>
-                                      {REPORT_REASON_LABELS[r]}
+                                      {REPORT_REASON_I18N[language][r]}
                                     </SelectItem>
                                   ))}
                                 </SelectContent>
@@ -419,11 +457,11 @@ export function ListingDetailPage() {
                           name="note"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>ထပ်ဆောင်း မှတ်ချက် (ထည့်လိုကထည့်ပါ)</FormLabel>
+                              <FormLabel>{t('detail.reportNote')}</FormLabel>
                               <FormControl>
                                 <Textarea
                                   rows={3}
-                                  placeholder="အသေးစိတ် ဖော်ပြပါ..."
+                                  placeholder={t('detail.reportNotePlaceholder')}
                                   {...field}
                                 />
                               </FormControl>
@@ -433,10 +471,12 @@ export function ListingDetailPage() {
                         />
                         <DialogFooter>
                           <Button type="button" variant="outline" onClick={() => setReportOpen(false)}>
-                            မလုပ်တော့ပါ
+                            {t('common.cancel')}
                           </Button>
                           <Button type="submit" disabled={reportForm.formState.isSubmitting}>
-                            {reportForm.formState.isSubmitting ? 'ပေးပို့နေသည်...' : 'တိုင်ကြားချက် ပေးပို့မည်'}
+                            {reportForm.formState.isSubmitting
+                              ? t('common.saving')
+                              : t('detail.reportSubmit')}
                           </Button>
                         </DialogFooter>
                       </form>

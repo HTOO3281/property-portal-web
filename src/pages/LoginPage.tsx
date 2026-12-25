@@ -14,10 +14,12 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { useAuth } from '@/context/auth'
+import { useLanguage } from '@/context/language'
 import { getErrorMessage } from '@/lib/api-client'
 import { loginSchema, type LoginFormValues } from '@/lib/schemas'
 
 export function LoginPage() {
+  const { t } = useLanguage()
   const { login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -31,7 +33,7 @@ export function LoginPage() {
   const onSubmit = async (values: LoginFormValues) => {
     try {
       await login(values)
-      toast.success('ကြိုဆိုပါတယ်!')
+      toast.success(t('auth.loginSuccess'))
       navigate(from, { replace: true })
     } catch (err) {
       toast.error(getErrorMessage(err))
@@ -42,8 +44,8 @@ export function LoginPage() {
     <div className="mx-auto flex max-w-md px-4 py-12 sm:py-16">
       <Card className="w-full">
         <CardHeader>
-          <CardTitle className="text-2xl">အကောင့်ဝင်ရန်</CardTitle>
-          <CardDescription>သင့်အိမ်ခြံမြေ ကြော်ငြာများကို စီမံခန့်ခွဲရန် အကောင့်ဝင်ပါ။</CardDescription>
+          <CardTitle className="text-2xl">{t('auth.loginTitle')}</CardTitle>
+          <CardDescription>{t('auth.loginSubtitle')}</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -53,7 +55,7 @@ export function LoginPage() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>အီးမေးလ်</FormLabel>
+                    <FormLabel>{t('auth.email')}</FormLabel>
                     <FormControl>
                       <Input type="email" placeholder="you@example.com" autoComplete="email" {...field} />
                     </FormControl>
@@ -66,7 +68,7 @@ export function LoginPage() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>စကားဝှက်</FormLabel>
+                    <FormLabel>{t('auth.password')}</FormLabel>
                     <FormControl>
                       <Input type="password" autoComplete="current-password" {...field} />
                     </FormControl>
@@ -75,15 +77,15 @@ export function LoginPage() {
                 )}
               />
               <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? 'ဝင်ရောက်နေသည်...' : 'အကောင့်ဝင်မည်'}
+                {form.formState.isSubmitting ? t('auth.loggingIn') : t('auth.loginBtn')}
               </Button>
             </form>
           </Form>
 
           <p className="mt-5 text-center text-sm text-muted-foreground">
-            အကောင့် မရှိသေးဘူးလား?{' '}
+            {t('auth.noAccount')}{' '}
             <Link to="/register" className="font-medium text-primary hover:underline">
-              အကောင့်ဖွင့်ရန်
+              {t('auth.registerLink')}
             </Link>
           </p>
         </CardContent>

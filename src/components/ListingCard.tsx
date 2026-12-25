@@ -3,10 +3,11 @@ import { Bath, BedDouble, Building2, MapPin, Maximize2 } from 'lucide-react'
 import { VerifiedBadge } from '@/components/Badges'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
+import { useLanguage } from '@/context/language'
 import { assetUrl } from '@/lib/api-client'
 import {
-  PROPERTY_TYPE_LABELS,
-  PURPOSE_LABELS,
+  PROPERTY_TYPE_I18N,
+  PURPOSE_I18N,
   getCityLabel,
   getTownshipLabel,
 } from '@/lib/constants'
@@ -14,6 +15,7 @@ import { formatLakhs } from '@/lib/format'
 import type { ListingCard as ListingCardType } from '@/types/api'
 
 export function ListingCard({ listing }: { listing: ListingCardType }) {
+  const { language, t } = useLanguage()
   const imageSrc = assetUrl(listing.coverImage?.thumbUrl ?? listing.coverImage?.url)
 
   return (
@@ -34,10 +36,10 @@ export function ListingCard({ listing }: { listing: ListingCardType }) {
           )}
           <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
             <Badge className="bg-primary text-primary-foreground shadow-xs">
-              {PURPOSE_LABELS[listing.purpose]}
+              {PURPOSE_I18N[language][listing.purpose]}
             </Badge>
             <Badge variant="secondary" className="bg-background/90 backdrop-blur-xs">
-              {PROPERTY_TYPE_LABELS[listing.propertyType]}
+              {PROPERTY_TYPE_I18N[language][listing.propertyType]}
             </Badge>
           </div>
           {listing.priceNegotiable && (
@@ -45,7 +47,7 @@ export function ListingCard({ listing }: { listing: ListingCardType }) {
               variant="secondary"
               className="absolute right-2.5 bottom-2.5 bg-background/90 text-xs backdrop-blur-xs"
             >
-              ညှိနှိုင်း
+              {t('common.negotiable')}
             </Badge>
           )}
         </div>
@@ -53,7 +55,7 @@ export function ListingCard({ listing }: { listing: ListingCardType }) {
         <CardContent className="flex flex-1 flex-col justify-between p-4 gap-2.5">
           <div className="space-y-1.5">
             <p className="text-lg font-bold text-primary">
-              {formatLakhs(listing.priceMmk, listing.purpose)}
+              {formatLakhs(listing.priceMmk, listing.purpose, language)}
             </p>
             <h3 className="line-clamp-2 font-semibold leading-snug text-foreground group-hover:text-primary transition-colors">
               {listing.title}
@@ -61,7 +63,9 @@ export function ListingCard({ listing }: { listing: ListingCardType }) {
             <p className="flex items-center gap-1 text-sm text-muted-foreground">
               <MapPin className="size-3.5 shrink-0" />
               <span className="truncate">
-                {getTownshipLabel(listing.township)}၊ {getCityLabel(listing.township.city)}
+                {getTownshipLabel(listing.township, language)}
+                {language === 'my' ? '၊ ' : ', '}
+                {getCityLabel(listing.township.city, language)}
               </span>
             </p>
           </div>
@@ -71,19 +75,19 @@ export function ListingCard({ listing }: { listing: ListingCardType }) {
               {listing.bedrooms !== null && (
                 <span className="flex items-center gap-1">
                   <BedDouble className="size-3.5" />
-                  အိပ်ခန်း {listing.bedrooms}
+                  {t('common.bedrooms', { count: listing.bedrooms })}
                 </span>
               )}
               {listing.bathrooms !== null && (
                 <span className="flex items-center gap-1">
                   <Bath className="size-3.5" />
-                  ရေချိုးခန်း {listing.bathrooms}
+                  {t('common.bathrooms', { count: listing.bathrooms })}
                 </span>
               )}
               {listing.areaSqft !== null && (
                 <span className="flex items-center gap-1">
                   <Maximize2 className="size-3.5" />
-                  {listing.areaSqft.toLocaleString()} စတုရန်းပေ
+                  {t('common.sqft', { area: listing.areaSqft.toLocaleString() })}
                 </span>
               )}
             </div>

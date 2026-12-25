@@ -8,8 +8,10 @@ import { ListingCardSkeleton } from '@/components/ListingCardSkeleton'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useLanguage } from '@/context/language'
 
 export function PublicUserPage() {
+  const { language, t } = useLanguage()
   const { id } = useParams<{ id: string }>()
   const userQuery = usePublicUser(id)
   const listingsQuery = useListings({ limit: 50 }, !!id)
@@ -31,11 +33,17 @@ export function PublicUserPage() {
     return (
       <div className="mx-auto max-w-3xl px-4 py-12">
         <EmptyState
-          title="အသုံးပြုသူကို ရှာမတွေ့ပါ"
-          description="ဤကြော်ငြာတင်သူ၏ ပရိုဖိုင် မရှိပါ။"
+          title={t('user.notFoundTitle')}
+          description={
+            {
+              my: 'ဤကြော်ငြာတင်သူ၏ ပရိုဖိုင် မရှိပါ။',
+              en: 'This user profile does not exist.',
+              ja: 'このユーザープロフィールは存在しません。',
+            }[language]
+          }
           action={
             <Button asChild>
-              <Link to="/buy">အိမ်ခြံမြေများ ကြည့်ရန်</Link>
+              <Link to="/buy">{t('detail.backToListings')}</Link>
             </Button>
           }
         />
@@ -69,15 +77,13 @@ export function PublicUserPage() {
           </div>
 
           <div className="text-sm text-muted-foreground">
-            တင်ထားဆဲ ကြော်ငြာ{' '}
-            <span className="text-lg font-bold text-foreground">{profile.activeListingCount}</span>{' '}
-            ခု
+            {t('user.activeListingsCount', { count: profile.activeListingCount })}
           </div>
         </CardContent>
       </Card>
 
       <div className="space-y-4">
-        <h2 className="text-xl font-semibold">တင်ထားဆဲ ကြော်ငြာများ</h2>
+        <h2 className="text-xl font-semibold">{t('user.listingsHeading')}</h2>
         {listingsQuery.isLoading ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 3 }).map((_, i) => (
@@ -92,8 +98,14 @@ export function PublicUserPage() {
           </div>
         ) : (
           <EmptyState
-            title="တင်ထားဆဲ ကြော်ငြာ မရှိပါ"
-            description="ဤကြော်ငြာတင်သူတွင် လက်ရှိ တင်ထားဆဲ ကြော်ငြာ မရှိသေးပါ။"
+            title={t('user.noListings')}
+            description={
+              {
+                my: 'ဤကြော်ငြာတင်သူတွင် လက်ရှိ တင်ထားဆဲ ကြော်ငြာ မရှိသေးပါ။',
+                en: 'This user currently has no active listings.',
+                ja: 'このユーザーには現在公開中の物件がありません。',
+              }[language]
+            }
           />
         )}
       </div>
